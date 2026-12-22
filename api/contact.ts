@@ -121,7 +121,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
   }
 
   const databaseUrl = getEnv('DATABASE_URL');
-  const apiKey = getEnv('RESEND_API_KEY');
+  const apiKey = getEnv('RESEND_API_KEY') || getEnv('My_Portfolio');
 
   if (!databaseUrl && !apiKey) {
     res.status(503).json({
