@@ -48,6 +48,8 @@ export function ContactPage() {
   const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<{ name?: string; email?: string; details?: string }>({});
   const [status, setStatus] = useState<SubmitState>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [fallbackMailto, setFallbackMailto] = useState('');
   const [istTime, setIstTime] = useState<string>(() => formatISTTime());
 
   useEffect(() => {
@@ -100,36 +102,17 @@ export function ContactPage() {
     if (!validate()) return;
 
     setStatus('sending');
+    setErrorMessage('');
 
     const payload = {
       name: name.trim(),
       email: email.trim(),
-      phone: phone.trim() || '—',
+      phone: phone.trim() || undefined,
       category,
-      preferredTime: preferredTime.trim() || 'Anytime',
+      preferredTime: preferredTime.trim() || undefined,
       message: details.trim(),
+      website: honeypot,
     };
-
-    if (SITE.formspreeEndpoint) {
-      try {
-        const res = await fetch(SITE.formspreeEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error('Request failed');
-        setStatus('sent');
-        setName('');
-        setEmail('');
-        setPhone('');
-        setPreferredTime('');
-        setDetails('');
-        if (detailsRef.current) detailsRef.current.style.height = '82px';
-      } catch {
-        setStatus('error');
-      }
-      return;
-    }
 
     const subject = encodeURIComponent(`[${category}] Message from ${payload.name}`);
     const body = encodeURIComponent(
@@ -137,16 +120,101 @@ export function ContactPage() {
         `Category: ${category}`,
         `Name: ${payload.name}`,
         `Email: ${payload.email}`,
-        phone.trim() ? `Phone: ${payload.phone}` : null,
-        preferredTime.trim() ? `Preferred Time: ${payload.preferredTime}` : null,
+        payload.phone ? `Phone: ${payload.phone}` : null,
+        payload.preferredTime ? `Preferred Time: ${payload.preferredTime}` : null,
         '',
         payload.message,
       ]
         .filter((line) => line !== null)
         .join('\n')
     );
-    window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
-    setStatus('sent');
+    const mailtoHref = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
+    setFallbackMailto(mailtoHref);
+
+    const resetForm = () => {
+      setName('');
+      setEmail('');
+      setPhone('');
+      setPreferredTime('');
+      setDetails('');
+      setFallbackMailto('');
+      if (detailsRef.current) detailsRef.current.style.height = '82px';
+    };
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? ((await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; code?: string })
+        : {};
+
+      if (res.ok && data.ok) {
+        setStatus('sent');
+        resetForm();
+        return;
+      }
+
+      // When /api/contact is unavailable (e.g. plain local `vite dev`) or unconfigured, try optional Formspree
+      const apiUnavailable = !contentType.includes('application/json') || res.status === 404 || res.status === 503;
+      if (apiUnavailable && SITE.formspreeEndpoint) {
+        const fsRes = await fetch(SITE.formspreeEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: payload.name,
+            email: payload.email,
+            phone: payload.phone || '—',
+            category,
+            preferredTime: payload.preferredTime || 'Anytime',
+            message: payload.message,
+          }),
+        });
+        if (fsRes.ok) {
+          setStatus('sent');
+          resetForm();
+          return;
+        }
+      }
+
+      setErrorMessage(
+        data.error ||
+          "Couldn't send your message automatically right now. You can send it directly via email below."
+      );
+      setStatus('error');
+    } catch {
+      if (SITE.formspreeEndpoint) {
+        try {
+          const fsRes = await fetch(SITE.formspreeEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              name: payload.name,
+              email: payload.email,
+              phone: payload.phone || '—',
+              category,
+              preferredTime: payload.preferredTime || 'Anytime',
+              message: payload.message,
+            }),
+          });
+          if (fsRes.ok) {
+            setStatus('sent');
+            resetForm();
+            return;
+          }
+        } catch {
+          // Fall through to error alert below
+        }
+      }
+      setErrorMessage(
+        "Couldn't reach the mail server right now. You can send your prefilled message directly via email below."
+      );
+      setStatus('error');
+    }
   };
 
   return (
@@ -347,26 +415,32 @@ export function ContactPage() {
                     exit={{ opacity: 0 }}
                     className="mt-5 rounded-xl border border-accent-border bg-accent-soft px-4 py-3 text-sm text-accent"
                   >
-                    {SITE.formspreeEndpoint
-                      ? 'Request received — thanks for reaching out! I will reply soon.'
-                      : `Opened your email app with a prefilled request to ${SITE.email}. You can also copy my email from the card on the right.`}
+                    Message sent straight to my inbox — thanks for reaching out! I will reply soon.
                   </motion.p>
                 )}
 
                 {status === 'error' && (
-                  <motion.p
+                  <motion.div
                     role="alert"
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     className="mt-5 rounded-xl border border-star-border bg-star-soft px-4 py-3 text-sm text-star"
                   >
-                    Couldn&apos;t send through the form endpoint. Please email me directly at{' '}
-                    <a href={`mailto:${SITE.email}`} className="underline">
-                      {SITE.email}
-                    </a>
-                    .
-                  </motion.p>
+                    <p>{errorMessage}</p>
+                    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      <a
+                        href={fallbackMailto || `mailto:${SITE.email}`}
+                        className="font-semibold underline underline-offset-4"
+                      >
+                        Open prefilled email
+                      </a>
+                      <span aria-hidden="true">·</span>
+                      <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">
+                        {SITE.email}
+                      </a>
+                    </p>
+                  </motion.div>
                 )}
               </AnimatePresence>
             </form>
