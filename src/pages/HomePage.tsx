@@ -97,7 +97,7 @@ export function HomePage() {
         {/* Upper hero body */}
         <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col px-4 pt-[70px] pb-3 sm:px-5 md:px-8 md:pt-[86px] md:pb-8">
           {/* Status Pill (left) + Location & Live IST Clock (right) */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-line-strong bg-surface/80 px-4 py-1.5 backdrop-blur-sm">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-65 motion-safe:animate-ping" />
@@ -255,9 +255,9 @@ export function HomePage() {
               const Icon = step.icon;
               return (
                 <Reveal key={step.title} delay={idx * 0.05}>
-                  <div className="flex h-full flex-col rounded-2xl border border-line bg-surface p-6">
+                  <div className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-6 transition-all duration-200 hover:-translate-y-1 hover:border-accent-border hover:shadow-[var(--shadow-card)]">
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-105">
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className="font-mono text-xs text-star">{step.num}</span>
@@ -294,7 +294,10 @@ export function HomePage() {
 
               <div className="mt-6 grid gap-6 md:grid-cols-3">
                 {NOW_DATA.items.map((item) => (
-                  <div key={item.label} className="rounded-xl border border-line bg-surface-soft p-5">
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-line bg-surface-soft p-5 transition-colors duration-200 hover:border-accent-border"
+                  >
                     <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-star">
                       {item.label}
                     </p>

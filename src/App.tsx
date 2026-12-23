@@ -52,7 +52,7 @@ function Shell() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-ink">
+    <div className="flex min-h-[100svh] flex-col bg-bg text-ink">
       <ScrollToTop />
       <Navbar />
 

@@ -542,7 +542,7 @@ export function ConstellationAtlas() {
           <button
             type="button"
             onClick={startTimedGame}
-            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-emerald-500 transition hover:scale-105"
+            className="inline-flex items-center gap-1.5 rounded-full border border-star-border bg-star-soft px-3.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-star transition hover:scale-105"
           >
             <Play className="h-3 w-3" />
             <span>{running ? 'Restart 90s' : 'Start 90s Run'}</span>
@@ -552,7 +552,7 @@ export function ConstellationAtlas() {
         {/* Live Telemetry Stats */}
         <div className="flex flex-wrap items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.08em]">
           <span className="text-muted tabular-nums">
-            Time <strong className={`ml-1 ${timeLeft <= 15 && running ? 'text-rose-500' : 'text-ink'}`}>{timeLeft}s</strong>
+            Time <strong className={`ml-1 ${timeLeft <= 15 && running ? 'text-accent' : 'text-ink'}`}>{timeLeft}s</strong>
           </span>
           <span className="text-muted tabular-nums">
             Score <strong className="ml-1 text-accent">{score}</strong>
@@ -876,7 +876,7 @@ export function ConstellationAtlas() {
                 }}
                 className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.07em] transition ${
                   isClaimed
-                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-500'
+                    ? 'border-star-border bg-star-soft text-star'
                     : isTarget
                     ? 'border-accent bg-accent-soft text-accent'
                     : 'border-line bg-surface-soft text-muted hover:text-ink'

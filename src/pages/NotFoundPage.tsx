@@ -6,7 +6,7 @@ export function NotFoundPage() {
   useDocumentTitle('404 — Off the map | Harshit Gaur');
 
   return (
-    <section className="static-starfield flex min-h-[82vh] flex-col items-center justify-center bg-bg px-6 py-32 text-center">
+    <section className="static-starfield flex min-h-[82svh] flex-col items-center justify-center bg-bg px-6 py-28 text-center sm:py-32">
       <div className="relative mb-8 flex h-24 w-24 items-center justify-center">
         <span
           aria-hidden="true"

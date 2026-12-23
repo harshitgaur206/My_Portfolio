@@ -73,7 +73,7 @@ export function MusicPage() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-bg pt-22 pb-20 sm:pt-24 sm:pb-24">
+    <div className="relative min-h-[100svh] overflow-hidden bg-bg pt-24 pb-20 sm:pt-24 sm:pb-24">
       {/* Crisp Floating Musical Symbols Particle Field */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         {FLOATING_MUSIC_SYMBOLS.map((sym, i) => (

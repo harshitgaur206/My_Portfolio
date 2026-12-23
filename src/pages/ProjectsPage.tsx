@@ -86,7 +86,7 @@ export function ProjectsPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveCategory(cat)}
-                className={`rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-all duration-150 ${
+                className={`rounded-full border px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] transition-all duration-150 hover:-translate-y-0.5 sm:px-4 sm:text-[11px] ${
                   active
                     ? 'border-accent bg-accent-soft text-accent'
                     : 'border-line-strong bg-surface text-muted hover:border-accent-border hover:text-ink'
