@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CommandTerminal } from './components/CommandTerminal';
@@ -92,6 +93,7 @@ export default function App() {
       <BrowserRouter>
         <Shell />
       </BrowserRouter>
+      <Analytics />
     </MotionConfig>
   );
 }
