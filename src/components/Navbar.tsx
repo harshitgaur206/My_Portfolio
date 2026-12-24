@@ -73,43 +73,43 @@ export function Navbar() {
         }`}
       >
         <div className="mx-auto flex h-16 w-full max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-5 md:h-[76px] md:px-8">
-          {/* Left: bespoke orbiting HG monogram + two-tier editorial brand lockup */}
+          {/* Left: crisp geometric HG monogram mark + editorial wordmark */}
           <Link
             to="/"
             aria-label={`${SITE.name} — Home`}
             className="group relative inline-flex shrink-0 items-center gap-2.5 text-ink sm:gap-3"
           >
-            <span className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface/95 font-display text-xs font-bold tracking-tight text-ink shadow-[0_2px_10px_-4px_rgba(0,0,0,0.18)] transition-all duration-300 group-hover:scale-105 group-hover:border-accent group-hover:bg-accent-soft group-hover:text-accent">
-              {/* Delicate rotating orbital hairline ring */}
-              <svg
-                viewBox="0 0 44 44"
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-[3px] h-[calc(100%+6px)] w-[calc(100%+6px)] motion-safe:animate-[spin_18s_linear_infinite] group-hover:motion-safe:animate-[spin_6s_linear_infinite]"
-              >
-                <circle
-                  cx="22"
-                  cy="22"
-                  r="20.5"
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeOpacity="0.45"
-                  strokeWidth="1"
-                  strokeDasharray="10 8 3 8"
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line-strong bg-surface shadow-[0_2px_10px_-4px_rgba(0,0,0,0.14)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-accent group-hover:bg-accent-soft sm:h-10 sm:w-10">
+              <svg viewBox="0 0 36 36" className="h-5 w-5 sm:h-[22px] sm:w-[22px]" fill="none" aria-hidden="true">
+                {/* Clean geometric H */}
+                <path
+                  d="M7 9V27M16.5 9V27M7 18H16.5"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
                   strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-ink transition-colors duration-200 group-hover:text-accent"
                 />
-                <circle cx="22" cy="1.5" r="2" fill="var(--accent)" />
+                {/* Clean geometric G */}
+                <path
+                  d="M29 12.2C27.9 10.2 26 9 23.7 9C20.2 9 18 12.4 18 18C18 23.6 20.2 27 23.9 27C26.7 27 29 25 29 21.8V18.8H24.6"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-ink transition-colors duration-200 group-hover:text-accent"
+                />
+                {/* Tiny signature dot */}
+                <circle cx="30" cy="27" r="1.9" fill="var(--accent)" />
               </svg>
-              <span className="relative z-10 inline-block origin-center scale-y-[1.35] text-[12.5px] font-bold tracking-[0.06em]">
-                {SITE.monogram}
-              </span>
             </span>
 
             <span className="flex flex-col leading-none">
-              <span className="font-display text-[14.5px] font-bold tracking-tight text-ink transition-colors sm:text-[15px]">
+              <span className="font-display text-[14.5px] font-bold tracking-tight text-ink sm:text-[15.5px]">
                 Harshit{' '}
                 <span className="transition-colors duration-200 group-hover:text-accent">Gaur</span>
               </span>
-              <span className="mt-0.5 hidden font-mono text-[8.5px] uppercase tracking-[0.14em] text-muted transition-colors group-hover:text-star sm:inline">
+              <span className="mt-1 hidden font-mono text-[8.5px] uppercase tracking-[0.14em] text-muted transition-colors group-hover:text-star sm:inline">
                 Build · Explore
               </span>
             </span>
