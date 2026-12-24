@@ -12,6 +12,7 @@ import {
 import { SectionLabel } from '../components/SectionLabel';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { UniverseLandingStage } from '../components/life/UniverseLandingStage';
+import { LifeLoadingScreen } from '../components/life/LifeLoadingScreen';
 import { InteractiveEarthGlobe } from '../components/life/InteractiveEarthGlobe';
 import { LadakhBikeGame } from '../components/life/LadakhBikeGame';
 import { PeacefulMusicBoy } from '../components/life/PeacefulMusicBoy';
@@ -118,6 +119,9 @@ export function LifePage() {
   );
 
   const [activeQuestionId, setActiveQuestionId] = useState<string>(CURIOSITY_QUESTIONS[0].id);
+  const [showLoader, setShowLoader] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? !window.location.hash : true
+  );
 
   // Blogs state
   const [blogFilter, setBlogFilter] = useState<BlogCategory>('All');
@@ -170,6 +174,7 @@ export function LifePage() {
 
   return (
     <div className="relative isolate bg-bg pb-24">
+      {showLoader && <LifeLoadingScreen onComplete={() => setShowLoader(false)} />}
       {/* ==================================================================== */}
       {/* HERO: Unified Galaxy Landing Stage (4 repos combined)                */}
       {/* ==================================================================== */}
