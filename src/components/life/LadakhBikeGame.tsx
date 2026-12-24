@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Award, Mountain, Play, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowUp, Award, BookOpen, Mountain, Pause, Play, RotateCcw, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 
 type GamePhase = 'playing' | 'gameover';
 
@@ -102,10 +102,6 @@ const FLAG_SPECS: readonly FlagSpec[] = [
   { bg: '#1B6B3A', ink: '#D9C26A', border: '#B8A04A', label: 'PADME', symbol: 'पद्मे' },
   { bg: '#F4BE0B', ink: '#475569', border: '#94A3B8', label: 'HUM', symbol: 'हूँ' },
 ];
-
-const LUNG_TA = {
-  colors: FLAG_SPECS.map((f) => f.bg),
-};
 
 const MILESTONES = [
   { km: 0, label: 'LEH · 3,500 m', alt: 3500 },
@@ -355,6 +351,8 @@ export function LadakhBikeGame() {
 
   const [phase, setPhase] = useState<GamePhase>('playing');
   const [autopilot, setAutopilot] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [showRules, setShowRules] = useState(false);
   const [score, setScore] = useState(0);
   const [distanceKm, setDistanceKm] = useState(0);
   const [altitude, setAltitude] = useState(3500);
@@ -370,6 +368,7 @@ export function LadakhBikeGame() {
 
   const phaseRef = useRef<GamePhase>('playing');
   const autoRef = useRef(true);
+  const pausedRef = useRef(false);
   const hoverRef = useRef(false);
   const soundRef = useRef(false);
   const actionRef = useRef<{
@@ -391,6 +390,10 @@ export function LadakhBikeGame() {
   useEffect(() => {
     autoRef.current = autopilot;
   }, [autopilot]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     soundRef.current = soundOn;
@@ -611,15 +614,21 @@ export function LadakhBikeGame() {
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      const isJumpKey = e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW';
-      if (!isJumpKey) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
       const activeEl = document.activeElement;
       const focusedInsideGame =
         activeEl === wrap || activeEl === canvas || (activeEl ? wrap.contains(activeEl) : false);
       const activeOnGame = hoverRef.current || !autoRef.current || focusedInsideGame;
-      if (!activeOnGame) return;
+
+      if (e.code === 'KeyP' && activeOnGame && phaseRef.current === 'playing') {
+        e.preventDefault();
+        setPaused((prev) => !prev);
+        return;
+      }
+
+      const isJumpKey = e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW';
+      if (!isJumpKey || !activeOnGame || pausedRef.current) return;
 
       // Always prevent default page scroll — including on key-repeat while holding Space!
       e.preventDefault();
@@ -670,16 +679,19 @@ export function LadakhBikeGame() {
 
       const dt = Math.min(0.05, Math.max(0.004, (now - lastNow) / 1000));
       lastNow = now;
-      t += dt;
+      const isPaused = pausedRef.current;
+      if (!isPaused) t += dt;
 
-      const playing = phaseRef.current === 'playing';
+      const playing = phaseRef.current === 'playing' && !isPaused;
       const isNarrow = w < 640;
       const roadY = isNarrow ? h - 72 : h - 54;
 
       // Drifting clouds
-      for (const cl of clouds) {
-        cl.x -= cl.spd * dt;
-        if (cl.x + cl.w < -40) cl.x = w + 60;
+      if (!isPaused) {
+        for (const cl of clouds) {
+          cl.x -= cl.spd * dt;
+          if (cl.x + cl.w < -40) cl.x = w + 60;
+        }
       }
 
       if (playing) {
@@ -2318,7 +2330,7 @@ export function LadakhBikeGame() {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <span className="text-muted tabular-nums">
             Alt <strong className="ml-1 text-accent">{altitude.toLocaleString()}m</strong>
           </span>
@@ -2336,6 +2348,28 @@ export function LadakhBikeGame() {
           )}
           <button
             type="button"
+            onClick={() => setShowRules((v) => !v)}
+            aria-expanded={showRules}
+            className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 transition ${
+              showRules
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-line bg-surface/70 text-muted hover:border-accent hover:text-ink'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>Rules</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            disabled={phase !== 'playing'}
+            aria-label={paused ? 'Resume game' : 'Pause game'}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface/70 text-muted transition hover:border-accent hover:text-ink disabled:opacity-40"
+          >
+            {paused ? <Play className="h-3.5 w-3.5 text-accent" /> : <Pause className="h-3.5 w-3.5" />}
+          </button>
+          <button
+            type="button"
             onClick={() => setSoundOn((s) => !s)}
             aria-label={soundOn ? 'Mute game audio' : 'Enable game audio'}
             className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface/70 text-muted transition hover:border-accent hover:text-ink"
@@ -2344,6 +2378,38 @@ export function LadakhBikeGame() {
           </button>
         </div>
       </div>
+
+      {/* Collapsible Rule Book drawer on top of the game */}
+      <AnimatePresence>
+        {showRules && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="container-star mb-3"
+          >
+            <div className="relative flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent-border/70 bg-surface/90 px-4 py-3 text-xs backdrop-blur-md sm:px-5">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-muted">
+                <span><strong className="text-ink">Jump:</strong> Space / ↑ / W / Tap</span>
+                <span><strong className="text-ink">Higher Jump:</strong> Hold button or key</span>
+                <span><strong className="text-ink">Pause:</strong> P or Pause button</span>
+                <span><strong className="text-star">Chai:</strong> +75 pts</span>
+                <span><strong className="text-accent">Star:</strong> +50 pts</span>
+                <span><strong className="text-ink">Avoid:</strong> Rocks, cairns &amp; barricades</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowRules(false)}
+                aria-label="Close rule book"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line text-muted transition hover:border-accent hover:text-accent"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Constrained open Ladakh Stage — no box border, no white wash below */}
       <div className="container-star">
@@ -2363,6 +2429,7 @@ export function LadakhBikeGame() {
             }
           }}
           onPointerDown={() => {
+            if (pausedRef.current) return;
             hoverRef.current = true;
             wrapRef.current?.focus({ preventScroll: true });
             actionRef.current.jumpDown();
@@ -2389,6 +2456,31 @@ export function LadakhBikeGame() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-bg via-bg/45 to-transparent sm:w-20"
           />
+
+          {/* Paused Overlay */}
+          <AnimatePresence>
+            {paused && phase === 'playing' && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onPointerDown={(e) => e.stopPropagation()}
+                className="absolute inset-0 flex items-center justify-center bg-bg/45 p-4 backdrop-blur-[2px]"
+              >
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-line-strong bg-surface/92 px-7 py-5 text-center shadow-xl">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-star">Paused</p>
+                  <button
+                    type="button"
+                    onClick={() => setPaused(false)}
+                    className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent-ink transition hover:scale-105"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    <span>Resume Ride</span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Game Over Overlay */}
           <AnimatePresence>
@@ -2430,24 +2522,51 @@ export function LadakhBikeGame() {
         </div>
       </div>
 
-      {/* Minimal airy bottom legend */}
-      <div className="container-star mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted">
-        <div className="flex items-center gap-2">
-          <span>OM · MA · NI · PADME · HUM</span>
-          <span className="inline-flex items-center gap-1">
-            {LUNG_TA.colors.map((c) => (
-              <span
-                key={c}
-                style={{ backgroundColor: c }}
-                className="inline-block h-2.5 w-2.5 rounded-[2px] border border-black/15"
-              />
-            ))}
-          </span>
-        </div>
-        <span className="inline-flex items-center gap-1.5">
-          <Play className="h-3 w-3 text-accent" />
-          <span>Hold Space / tap for higher jump · Chai (+75) &amp; Stars (+50)</span>
-        </span>
+      {/* Clean Virtual Controls Bar */}
+      <div className="container-star mt-3 flex items-center justify-center gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            if (pausedRef.current) return;
+            hoverRef.current = true;
+            if (phaseRef.current === 'playing' && autoRef.current) {
+              setAutopilot(false);
+              autoRef.current = false;
+            }
+            actionRef.current.jumpDown();
+          }}
+          onPointerUp={() => actionRef.current.jumpUp()}
+          onPointerLeave={() => actionRef.current.jumpUp()}
+          onPointerCancel={() => actionRef.current.jumpUp()}
+          disabled={paused || phase !== 'playing'}
+          className="inline-flex min-h-[42px] min-w-[132px] select-none items-center justify-center gap-2 rounded-full border border-accent-border bg-accent-soft px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-accent transition hover:bg-accent hover:text-accent-ink active:scale-95 disabled:opacity-45"
+        >
+          <ArrowUp className="h-4 w-4" />
+          <span>Jump</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          disabled={phase !== 'playing'}
+          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition hover:border-accent hover:text-accent active:scale-95 disabled:opacity-45"
+        >
+          {paused ? <Play className="h-3.5 w-3.5 text-accent" /> : <Pause className="h-3.5 w-3.5" />}
+          <span>{paused ? 'Resume' : 'Pause'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setPaused(false);
+            actionRef.current.start();
+          }}
+          aria-label="Restart ride"
+          className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border border-line-strong bg-surface text-muted transition hover:border-accent hover:text-accent active:scale-95"
+        >
+          <RotateCcw className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );

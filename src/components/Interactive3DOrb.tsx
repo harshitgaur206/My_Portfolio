@@ -33,6 +33,8 @@ const OCT_EDGES: [number, number][] = [
 interface Interactive3DOrbProps {
   className?: string;
   onUnlockChange?: (unlocked: boolean) => void;
+  /** Render purely the spinning 3D astrolabe sphere with no lock or portrait reveal. */
+  ambientOnly?: boolean;
 }
 
 /**
@@ -42,7 +44,7 @@ interface Interactive3DOrbProps {
  *   the 3D orb vanishes smoothly and reveals the Home page ultra-fine dot portrait!
  * - Move away from the frame to re-lock gracefully.
  */
-export function Interactive3DOrb({ className = '', onUnlockChange }: Interactive3DOrbProps) {
+export function Interactive3DOrb({ className = '', onUnlockChange, ambientOnly = false }: Interactive3DOrbProps) {
   const { theme } = useTheme();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -436,21 +438,26 @@ export function Interactive3DOrb({ className = '', onUnlockChange }: Interactive
   return (
     <div
       ref={wrapperRef}
-      onClick={() => setUnlocked((prev) => !prev)}
-      className={`animate-portrait-float relative aspect-square w-full cursor-pointer select-none ${className}`}
+      onClick={ambientOnly ? undefined : () => setUnlocked((prev) => !prev)}
+      className={`animate-portrait-float relative aspect-square w-full select-none ${
+        ambientOnly ? 'pointer-events-none' : 'cursor-pointer'
+      } ${className}`}
     >
       {/* Layer 1: 3D Celestial Astrolabe + Center Lock (vanishes smoothly when unlocked) */}
       <div
         className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          unlocked
+          !ambientOnly && unlocked
             ? 'pointer-events-none scale-110 opacity-0'
-            : 'scale-100 opacity-100 cursor-grab active:cursor-grabbing'
+            : ambientOnly
+              ? 'scale-100 opacity-100'
+              : 'scale-100 opacity-100 cursor-grab active:cursor-grabbing'
         }`}
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
 
         {/* Bespoke minimal optical core lock sigil seamlessly integrated into the 3D astrolabe */}
-        <button
+        {!ambientOnly && (
+          <button
           type="button"
           onClick={() => setUnlocked((prev) => !prev)}
           aria-label="Unlock portrait"
@@ -510,20 +517,23 @@ export function Interactive3DOrb({ className = '', onUnlockChange }: Interactive
             </svg>
           </span>
         </button>
+        )}
       </div>
 
       {/* Layer 2: Enlarged static Home page dot portrait (no cursor scatter after unlock) */}
-      <div
-        className={`pointer-events-none absolute -inset-3 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          unlocked ? 'scale-100 opacity-100' : 'scale-92 opacity-0'
-        }`}
-      >
-        <ParticlePortrait
-          src="/images/harshit-portrait-mask.jpg"
-          interactive={false}
-          className="h-full w-full"
-        />
-      </div>
+      {!ambientOnly && (
+        <div
+          className={`pointer-events-none absolute -inset-3 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            unlocked ? 'scale-100 opacity-100' : 'scale-92 opacity-0'
+          }`}
+        >
+          <ParticlePortrait
+            src="/images/harshit-portrait-mask.jpg"
+            interactive={false}
+            className="h-full w-full"
+          />
+        </div>
+      )}
     </div>
   );
 }

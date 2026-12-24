@@ -1555,7 +1555,7 @@ export function UniverseLandingStage() {
                 className="mb-5 inline-flex flex-wrap items-center gap-2 rounded-full border border-accent-border/80 bg-surface/75 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.11em] text-accent backdrop-blur-md"
               >
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-star" />
-                <span>{isLightTheme && mode === 'trails' ? "8 planets · today's positions" : '90,000 Live Stars'}</span>
+                <span>{isLightTheme && mode === 'trails' ? 'Live Solar System' : 'Live Cosmic Sky'}</span>
                 {!(isLightTheme && mode === 'trails') && sparkCount > 0 && (
                   <span className="rounded-full bg-star-soft px-2 py-0.5 text-star tabular-nums">
                     {sparkCount} {sparkCount === 1 ? 'spark' : 'sparks'}
@@ -1582,7 +1582,7 @@ export function UniverseLandingStage() {
                 <p className="mt-5 max-w-md text-base leading-[1.72] text-muted sm:text-[17px]">
                   {isLightTheme && mode === 'trails'
                     ? 'Move your cursor to ripple the dots, and hover a planet to meet it.'
-                    : 'Move your cursor to steer the whole universe frame, then scroll down to watch all 90,000 stars burst across the landing sky.'}
+                    : 'Move your cursor to steer the whole universe frame, then scroll down to watch the stars scatter across the landing sky.'}
                 </p>
               </motion.div>
 

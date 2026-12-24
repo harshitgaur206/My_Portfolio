@@ -134,6 +134,37 @@ export function ProjectsPage() {
                   </motion.div>
                 ))}
               </AnimatePresence>
+
+              {/* Incubating teaser card */}
+              <motion.div
+                layout
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.35 }}
+                className="relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-accent-border/75 bg-surface/55 p-6 sm:p-7"
+              >
+                <div aria-hidden="true" className="blueprint-grid pointer-events-none absolute inset-0 opacity-35" />
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-3 py-1 font-mono text-[10px] uppercase tracking-[0.11em] text-accent">
+                    <span className="relative flex h-2 w-2" aria-hidden="true">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-65 motion-safe:animate-ping" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                    </span>
+                    <span>Incubating</span>
+                  </span>
+                  <Sparkles className="h-4 w-4 text-star/80" />
+                </div>
+
+                <div className="relative z-10 mt-8">
+                  <h3 className="font-display text-2xl font-bold tracking-tight text-ink">
+                    A lot more is coming soon.
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
+                    New ideas, prototypes, and late-night experiments are quietly incubating in the background — check back soon.
+                  </p>
+                </div>
+              </motion.div>
             </motion.div>
           )}
         </div>

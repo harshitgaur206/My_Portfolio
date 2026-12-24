@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, MapPin, Pause, Play, Shuffle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass, MapPin, Navigation, Pause, Play, Shuffle } from 'lucide-react';
 import { BORDER_MASK_B64, LAND_MASK_B64, MASK_H, MASK_W } from './worldMaskData';
 
 function decodeMask(b64: string): Uint8Array {
@@ -43,8 +43,8 @@ const PLACES: WishPlace[] = [
     continent: 'Asia',
     lat: 27.8974,
     lon: 78.088,
-    vibe: 'Main Base · ZHCET, AMU',
-    note: 'Where everything launches from — B.Tech CSE, late-night rooftop stargazing, VyomikX robotics, and GeoAI research.',
+    vibe: 'Home · Quiet Skies',
+    note: 'Home — quiet mornings, campus chai stops, warm winter fog, and late-night rooftop stargazing under wide northern skies.',
     isMain: true,
     labelAlign: 'left',
     labelDx: 10,
@@ -58,8 +58,8 @@ const PLACES: WishPlace[] = [
     continent: 'Asia',
     lat: 12.9716,
     lon: 77.5946,
-    vibe: 'AI Labs & Coffee',
-    note: 'Where I interned in AI R&D at OptiExacta Labs — bustling builders, monsoon evenings, and Southern sky constellations.',
+    vibe: 'Garden City & Filter Coffee',
+    note: 'The Garden City — rain-tree canopies, monsoon evenings, filter coffee, and cool twilight skies bursting with southern stars.',
     labelAlign: 'left',
     labelDx: 10,
     labelDy: 10,
@@ -338,11 +338,21 @@ function normalizeAngleDiff(a: number) {
   return d;
 }
 
+const REGION_FILTERS = ['All', 'Asia', 'Europe', 'Americas', 'Africa', 'Oceania', 'Antarctica'] as const;
+type RegionFilter = (typeof REGION_FILTERS)[number];
+
+function matchesRegion(continent: string, filter: RegionFilter): boolean {
+  if (filter === 'All') return true;
+  if (filter === 'Americas') return continent === 'North America' || continent === 'South America';
+  return continent === filter;
+}
+
 export function InteractiveEarthGlobe() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [selectedId, setSelectedId] = useState<string>(PLACES[0].id);
+  const [regionFilter, setRegionFilter] = useState<RegionFilter>('All');
   const [autoSpin, setAutoSpin] = useState(true);
   const [showArcs, setShowArcs] = useState(true);
 
@@ -853,7 +863,7 @@ export function InteractiveEarthGlobe() {
 
         // Smart non-overlapping floating city label
         ctx.font = active || main ? '600 10.5px "JetBrains Mono", monospace' : '500 9px "JetBrains Mono", monospace';
-        const label = main ? `${pl.name.toUpperCase()} ★` : pl.name.toUpperCase();
+        const label = main ? 'ALIGARH · HQ' : pl.name.toUpperCase();
         ctx.textAlign = pl.labelAlign ?? 'left';
         const lx = p.sx + (pl.labelDx ?? 10);
         const ly = p.sy + (pl.labelDy ?? 3.5);
@@ -902,11 +912,22 @@ export function InteractiveEarthGlobe() {
   }, [baseParticles, arcs]);
 
   const activePlace = PLACES.find((p) => p.id === selectedId) ?? PLACES[0];
+  const activeIdx = PLACES.findIndex((p) => p.id === activePlace.id);
+  const homePlace = PLACES[0];
+  const wishlistPlaces = useMemo(
+    () => PLACES.filter((p) => !p.isMain && matchesRegion(p.continent, regionFilter)),
+    [regionFilter]
+  );
   const distFromHome = haversineKm(ALIGARH_HOME.lat, ALIGARH_HOME.lon, activePlace.lat, activePlace.lon);
 
   const pickRandom = () => {
     const others = PLACES.filter((p) => p.id !== selectedId);
     focusPlace(others[Math.floor(Math.random() * others.length)]);
+  };
+
+  const stepPlace = (delta: number) => {
+    const nextIdx = (activeIdx + delta + PLACES.length) % PLACES.length;
+    focusPlace(PLACES[nextIdx]);
   };
 
   return (
@@ -952,93 +973,192 @@ export function InteractiveEarthGlobe() {
         </div>
       </div>
 
-      {/* Right Airy Editorial Destination Selector & Details */}
-      <div className="flex flex-col gap-6 lg:col-span-5">
-        {/* Clean compact 2-column destination grid covering Aligarh (MAIN) + all 7 continents */}
-        <div className="mb-1 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.1em] text-muted">
-          <span>All 7 Continents · 13 Stops</span>
-          <span className="text-star">★ Aligarh Main</span>
-        </div>
-        <div className="grid grid-cols-1 gap-x-5 border-y border-line sm:grid-cols-2">
-          {PLACES.map((pl) => {
-            const active = pl.id === selectedId;
+      {/* Right Interactive Boarding-Pass & Wishlist Stamp Board */}
+      <div className="flex flex-col gap-5 lg:col-span-5">
+        {/* Featured Aligarh Home Base Milestone Banner */}
+        <button
+          type="button"
+          onClick={() => focusPlace(homePlace)}
+          className={`group flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 ${
+            activePlace.id === homePlace.id
+              ? 'border-accent-border bg-accent-soft/75 shadow-[var(--shadow-card)]'
+              : 'border-line bg-surface/75 hover:border-star-border'
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-surface text-accent">
+              <MapPin className="h-4.5 w-4.5" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-display text-base font-bold tracking-tight text-ink">
+                  {homePlace.name}
+                </span>
+                <span className="rounded-full border border-accent-border bg-surface px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.09em] text-accent">
+                  Origin
+                </span>
+              </div>
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.07em] text-muted tabular-nums">
+                27.90°N, 78.09°E · Journey Starts Here
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-star">
+            <Navigation className="h-3 w-3" />
+            <span>World Map</span>
+          </span>
+        </button>
+
+        {/* Interactive Region Filter Strip */}
+        <div
+          role="group"
+          aria-label="Filter wishlist destinations by region"
+          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+        >
+          {REGION_FILTERS.map((region) => {
+            const active = regionFilter === region;
             return (
               <button
-                key={pl.id}
+                key={region}
                 type="button"
-                onClick={() => focusPlace(pl)}
-                className={`group flex w-full items-center justify-between gap-2 border-b border-line/70 py-2.5 text-left transition-colors ${
-                  pl.isMain ? 'sm:col-span-2' : ''
+                aria-pressed={active}
+                onClick={() => setRegionFilter(region)}
+                className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] transition-all duration-150 ${
+                  active
+                    ? 'border-ink bg-ink font-semibold text-bg'
+                    : 'border-line bg-surface/65 text-muted hover:border-accent-border hover:text-ink'
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    className={`shrink-0 font-mono text-[10px] tabular-nums transition-colors ${
-                      active || pl.isMain ? 'text-star' : 'text-muted group-hover:text-accent'
-                    }`}
-                  >
-                    {pl.isMain ? '★' : pl.index}
-                  </span>
-                  <div className="min-w-0 truncate">
-                    <span
-                      className={`font-display text-[15px] font-bold tracking-tight transition-colors ${
-                        active ? 'text-ink' : pl.isMain ? 'text-star' : 'text-muted group-hover:text-ink'
-                      }`}
-                    >
-                      {pl.name}
-                    </span>
-                    <span className="ml-1.5 font-mono text-[9px] uppercase tracking-[0.05em] text-muted/85">
-                      {pl.isMain ? 'Main · Home Base' : pl.continent}
-                    </span>
-                  </div>
-                </div>
-                <MapPin
-                  className={`h-3.5 w-3.5 shrink-0 transition-all ${
-                    active || pl.isMain ? 'scale-110 text-star' : 'text-line-strong group-hover:text-accent'
-                  }`}
-                />
+                {region}
               </button>
             );
           })}
         </div>
 
-        {/* Selected City Editorial Readout */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activePlace.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-2.5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.1em]">
-              <span className="text-star">
-                {activePlace.continent} · {activePlace.vibe}
-              </span>
-              <span className="text-muted tabular-nums">
-                {Math.abs(activePlace.lat).toFixed(2)}°{activePlace.lat >= 0 ? 'N' : 'S'},{' '}
-                {Math.abs(activePlace.lon).toFixed(2)}°{activePlace.lon >= 0 ? 'E' : 'W'}
-              </span>
-            </div>
-            <p className="text-sm leading-[1.8] text-muted sm:text-[15px]">{activePlace.note}</p>
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 font-mono text-[10.5px] uppercase tracking-[0.08em]">
-              <span className="text-accent tabular-nums">
-                {activePlace.isMain
-                  ? 'Origin Hub · Great-circle routes start here'
-                  : `${distFromHome.toLocaleString()} km from Aligarh`}
-              </span>
-              <button
+        {/* Tactile Passport-Stamp Destination Chips (zero truncation!) */}
+        <div className="flex flex-wrap gap-2">
+          {wishlistPlaces.map((pl) => {
+            const active = pl.id === selectedId;
+            return (
+              <motion.button
+                key={pl.id}
+                layout
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
                 type="button"
-                onClick={pickRandom}
-                className="inline-flex items-center gap-1.5 text-star transition hover:underline underline-offset-4"
+                onClick={() => focusPlace(pl)}
+                className={`group inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors ${
+                  active
+                    ? 'border-accent bg-accent-soft text-ink shadow-[0_6px_18px_-10px_var(--accent-border)]'
+                    : 'border-line bg-surface/75 text-muted hover:border-accent-border hover:text-ink'
+                }`}
               >
-                <Shuffle className="h-3.5 w-3.5" />
-                <span>Next random city</span>
-              </button>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+                <span
+                  className={`font-mono text-[9.5px] tabular-nums transition-colors ${
+                    active ? 'font-semibold text-accent' : 'text-muted/80 group-hover:text-star'
+                  }`}
+                >
+                  {pl.index}
+                </span>
+                <span className="font-display text-[13.5px] font-semibold tracking-tight whitespace-nowrap">
+                  {pl.name}
+                </span>
+                <MapPin
+                  className={`h-3 w-3 shrink-0 transition-colors ${
+                    active ? 'text-accent' : 'text-line-strong group-hover:text-accent'
+                  }`}
+                />
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Selected Destination Boarding-Pass Detail Card */}
+        <div
+          style={{ boxShadow: 'var(--shadow-card)' }}
+          className="relative overflow-hidden rounded-2xl border border-line-strong bg-surface/90 p-5 backdrop-blur-md"
+        >
+          {/* Subtle top route accent hairline */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-star via-accent to-transparent"
+          />
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePlace.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-3"
+            >
+              {/* Minimal Route Header: Aligarh → Destination */}
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.09em]">
+                {activePlace.isMain ? (
+                  <span className="inline-flex items-center gap-1.5 text-accent">
+                    <MapPin className="h-3.5 w-3.5" />
+                    <span>Aligarh · Home</span>
+                  </span>
+                ) : (
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="shrink-0 font-semibold text-star">Aligarh</span>
+                    <span className="h-[1px] flex-1 border-t border-dashed border-line-strong" />
+                    <span className="truncate font-semibold text-accent">{activePlace.name}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em]">
+                <span className="text-star">
+                  {activePlace.continent} · {activePlace.vibe}
+                </span>
+                <span className="rounded-full border border-line bg-surface-soft px-2 py-0.5 text-muted tabular-nums">
+                  {Math.abs(activePlace.lat).toFixed(2)}°{activePlace.lat >= 0 ? 'N' : 'S'},{' '}
+                  {Math.abs(activePlace.lon).toFixed(2)}°{activePlace.lon >= 0 ? 'E' : 'W'}
+                </span>
+              </div>
+
+              <p className="text-sm leading-[1.7] text-muted">{activePlace.note}</p>
+
+              {/* Boarding-pass footer: Distance + Prev / Next / Random */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-line pt-3.5 font-mono text-[10px] uppercase tracking-[0.08em]">
+                <span className="text-accent tabular-nums">
+                  {activePlace.isMain
+                    ? 'Where every journey begins'
+                    : `${distFromHome.toLocaleString()} km away`}
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => stepPlace(-1)}
+                    aria-label="Previous destination"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line-strong bg-surface-soft text-muted transition hover:border-accent hover:text-accent"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepPlace(1)}
+                    aria-label="Next destination"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line-strong bg-surface-soft text-muted transition hover:border-accent hover:text-accent"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={pickRandom}
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-star-border bg-star-soft px-2.5 text-star transition hover:border-accent hover:text-accent"
+                  >
+                    <Shuffle className="h-3 w-3" />
+                    <span>Surprise</span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

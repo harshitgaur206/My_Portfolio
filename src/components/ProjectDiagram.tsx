@@ -202,7 +202,7 @@ function CoverSvg({ kind }: { kind: DiagramKind }) {
               Exposure Band
             </text>
             <text x="73" y="166" textAnchor="middle" fill={C.muted} fontFamily={FONT_MONO} fontSize="8.5">
-              SIH 2026 · PS 26118
+              COLORIMETRIC EXPOSURE CONCEPT
             </text>
           </g>
 
@@ -247,7 +247,7 @@ function CoverSvg({ kind }: { kind: DiagramKind }) {
           ))}
 
           <text x="320" y="330" textAnchor="middle" fill={C.muted} fontFamily={FONT_MONO} fontSize="10" letterSpacing="1">
-            SIH 2026 · PS 26032 · MINISTRY OF CONSUMER AFFAIRS
+            DUAL-LANE QUEUE &amp; BAY SCHEDULING
           </text>
         </svg>
       );
@@ -286,7 +286,7 @@ function CoverSvg({ kind }: { kind: DiagramKind }) {
             </g>
           ))}
           <text x="320" y="324" textAnchor="middle" fill={C.muted} fontFamily={FONT_MONO} fontSize="10" letterSpacing="1">
-            SIH 2026 · PS 26004 · HUMAN-IN-THE-LOOP TRIAGE
+            HUMAN-IN-THE-LOOP SCREENING TRIAGE
           </text>
         </svg>
       );

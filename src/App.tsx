@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CommandTerminal } from './components/CommandTerminal';
 import { ClickReticle } from './components/ClickReticle';
+import { SiteLoadingScreen } from './components/SiteLoadingScreen';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ProjectsPage } from './pages/ProjectsPage';
@@ -91,6 +92,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <SiteLoadingScreen />
         <Shell />
       </BrowserRouter>
       <Analytics />

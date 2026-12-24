@@ -73,17 +73,45 @@ export function Navbar() {
         }`}
       >
         <div className="mx-auto flex h-16 w-full max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-5 md:h-[76px] md:px-8">
-          {/* Left: circular HG monogram + Harshit Gaur */}
+          {/* Left: bespoke orbiting HG monogram + two-tier editorial brand lockup */}
           <Link
             to="/"
             aria-label={`${SITE.name} — Home`}
-            className="group inline-flex shrink-0 items-center gap-2.5 text-ink sm:gap-3"
+            className="group relative inline-flex shrink-0 items-center gap-2.5 text-ink sm:gap-3"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface font-display text-xs font-bold tracking-tight transition-colors group-hover:border-accent-border group-hover:text-accent">
-              {SITE.monogram}
+            <span className="relative flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface/95 font-display text-xs font-bold tracking-tight text-ink shadow-[0_2px_10px_-4px_rgba(0,0,0,0.18)] transition-all duration-300 group-hover:scale-105 group-hover:border-accent group-hover:bg-accent-soft group-hover:text-accent">
+              {/* Delicate rotating orbital hairline ring */}
+              <svg
+                viewBox="0 0 44 44"
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-[3px] h-[calc(100%+6px)] w-[calc(100%+6px)] motion-safe:animate-[spin_18s_linear_infinite] group-hover:motion-safe:animate-[spin_6s_linear_infinite]"
+              >
+                <circle
+                  cx="22"
+                  cy="22"
+                  r="20.5"
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeOpacity="0.45"
+                  strokeWidth="1"
+                  strokeDasharray="10 8 3 8"
+                  strokeLinecap="round"
+                />
+                <circle cx="22" cy="1.5" r="2" fill="var(--accent)" />
+              </svg>
+              <span className="relative z-10 inline-block origin-center scale-y-[1.35] text-[12.5px] font-bold tracking-[0.06em]">
+                {SITE.monogram}
+              </span>
             </span>
-            <span className="font-display text-sm font-semibold tracking-tight text-ink">
-              {SITE.name}
+
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-[14.5px] font-bold tracking-tight text-ink transition-colors sm:text-[15px]">
+                Harshit{' '}
+                <span className="transition-colors duration-200 group-hover:text-accent">Gaur</span>
+              </span>
+              <span className="mt-0.5 hidden font-mono text-[8.5px] uppercase tracking-[0.14em] text-muted transition-colors group-hover:text-star sm:inline">
+                Build · Explore
+              </span>
             </span>
           </Link>
 

@@ -86,27 +86,27 @@ export function AboutPage() {
             <div className="max-w-xl space-y-6">
               <p className="text-lg leading-[1.65] font-medium text-ink sm:text-[19px]">
                 2nd-year B.Tech CSE student at <span className="text-accent">ZHCET, AMU</span> and{' '}
-                <span className="text-star">9.97 CGPA</span> Diploma topper. I build vision systems, geospatial ML,
-                full-stack software, and hardware meant for the real world.
+                <span className="text-star">9.97 CGPA</span> Diploma topper. I build software, AI systems,
+                full-stack applications, and hardware meant for the real world.
               </p>
 
               <dl className="divide-y divide-line border-y border-line">
                 <div className="grid gap-1 py-3.5 sm:grid-cols-[112px_1fr] sm:items-baseline sm:gap-4">
-                  <dt className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">Built</dt>
+                  <dt className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">Building</dt>
                   <dd className="text-sm text-ink/90">
-                    Conveyor-belt CV @ OptiExacta Labs · vyomikx.in · Arduino PID robot
+                    Useful web apps, practical AI experiments &amp; hands-on hardware prototypes
                   </dd>
                 </div>
                 <div className="grid gap-1 py-3.5 sm:grid-cols-[112px_1fr] sm:items-baseline sm:gap-4">
-                  <dt className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">Researched</dt>
+                  <dt className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">Exploring</dt>
                   <dd className="text-sm text-ink/90">
-                    Clear-sky LST emulators across 16 IGP sites (presented at AMU)
+                    Applied machine learning, clean software design &amp; real-world systems
                   </dd>
                 </div>
                 <div className="grid gap-1 py-3.5 sm:grid-cols-[112px_1fr] sm:items-baseline sm:gap-4">
-                  <dt className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">Looking for</dt>
+                  <dt className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">Open to</dt>
                   <dd className="text-sm text-ink/90">
-                    SWE / AI internships, research collaborations &amp; team builds
+                    Collaborative projects, tech opportunities &amp; thoughtful conversations
                   </dd>
                 </div>
               </dl>

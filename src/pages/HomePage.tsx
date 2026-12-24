@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Cpu, Eye, Layers, Sparkles } from 'lucide-react';
-import { EXPERIENCE, MARQUEE_TOOLS, SITE } from '../content/site';
-import { NOW_DATA } from '../content/now';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Compass, Cpu, Layers, Sparkles } from 'lucide-react';
+import { MARQUEE_TOOLS, SITE } from '../content/site';
 import { PROJECTS } from '../content/projects';
 import { ParticleBackground } from '../components/ParticleBackground';
 import { InteractiveDotMatrix } from '../components/InteractiveDotMatrix';
 import { ParticlePortrait } from '../components/ParticlePortrait';
 import { ToolMarquee } from '../components/ToolMarquee';
-import { AboutShowcase } from '../components/AboutShowcase';
 import { MultilingualGlitchName } from '../components/MultilingualGlitchName';
 import { SectionRail, RailSection } from '../components/SectionRail';
 import { SectionLabel } from '../components/SectionLabel';
@@ -21,35 +20,62 @@ const HOME_SECTIONS: RailSection[] = [
   { id: 'intro', code: '01', label: 'Intro' },
   { id: 'about', code: '02', label: 'About' },
   { id: 'work', code: '03', label: 'Work' },
-  { id: 'snapshot', code: '04', label: 'Snapshot' },
-  { id: 'workflow', code: '05', label: 'Workflow' },
-  { id: 'now', code: '06', label: 'Now' },
+  { id: 'principles', code: '04', label: 'Approach' },
+  { id: 'explore', code: '05', label: 'Explore' },
 ];
 
-const WORKFLOW_STEPS = [
+const PILLARS = [
   {
-    icon: Eye,
-    num: '01',
-    title: 'Sense',
-    text: 'Start with real signals — camera streams, satellite rasters, or noisy IMU data — and check capture quality before writing a model.',
+    icon: Layers,
+    code: '01',
+    title: 'Software & Web',
+    text: 'Clean interfaces, reliable APIs, and full-stack tools built to stay fast and easy to use.',
+    accent: 'accent' as const,
   },
   {
     icon: Sparkles,
-    num: '02',
-    title: 'Model',
-    text: 'Train lightweight baselines first under honest splits (site-and-time blocking, real ID tracking) before reaching for heavier architectures.',
+    code: '02',
+    title: 'Applied AI',
+    text: 'Practical machine learning workflows focused on clarity, honest testing, and real utility.',
+    accent: 'star' as const,
   },
   {
-    icon: Layers,
+    icon: Cpu,
+    code: '03',
+    title: 'Hardware & Tinkering',
+    text: 'Microcontrollers, sensors, and weekend prototypes that bring code into the physical world.',
+    accent: 'accent' as const,
+  },
+] as const;
+
+const PRINCIPLES = [
+  {
+    num: '01',
+    title: 'Observe',
+    tagline: 'Listen before building',
+    text: 'Understand the real problem and the people around it before opening a blank editor.',
+    note: 'Clarity starts with watching quietly and asking the right simple questions.',
+  },
+  {
+    num: '02',
+    title: 'Simplify',
+    tagline: 'Cut the noise early',
+    text: 'Start with the smallest clear shape. Complexity is easy to add later; clarity rarely is.',
+    note: 'Every line removed is one less thing that can confuse someone later.',
+  },
+  {
     num: '03',
     title: 'Build',
-    text: 'Wrap the model or firmware in clean interfaces: FastAPI streams, Next.js dashboards, SocketIO bridges, or Arduino control loops.',
+    tagline: 'Care about the craft',
+    text: 'Ship thoughtful details — responsive layouts, steady performance, and clean readable code.',
+    note: 'Good software feels effortless even when a lot of thought sits underneath.',
   },
   {
-    icon: CheckCircle2,
     num: '04',
-    title: 'Validate',
-    text: 'Stress-test the boring failure modes — dropped streams, duplicate IDs, glare, battery sag — and document only what was actually measured.',
+    title: 'Refine',
+    tagline: 'Improve quietly',
+    text: 'Test the quiet edge cases, listen honestly, and keep improving one iteration at a time.',
+    note: 'The difference between fine and memorable usually lives in the last 10%.',
   },
 ] as const;
 
@@ -69,20 +95,24 @@ function formatISTTime(): string {
 export function HomePage() {
   useDocumentTitle('Harshit Gaur — Systems that see, sense, and predict', SITE.subline);
 
+  const [activeStep, setActiveStep] = useState(0);
   const [istTime, setIstTime] = useState<string>(() => formatISTTime());
   useEffect(() => {
     const id = window.setInterval(() => setIstTime(formatISTTime()), 15_000);
     return () => window.clearInterval(id);
   }, []);
 
-  const featuredProjects = PROJECTS.filter((p) => p.featured).sort((a, b) => a.order - b.order);
+  const featuredProjects = PROJECTS.filter((p) => p.featured)
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 2);
+  const currentPrinciple = PRINCIPLES[activeStep];
 
   return (
     <>
       {/* Right-edge vertical section navigation rail (desktop) */}
       <SectionRail sections={HOME_SECTIONS} />
 
-      {/* 1. Reference-inspired Full-screen Hero */}
+      {/* 1. Full-screen Hero (preserved as-is) */}
       <section
         id="intro"
         className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-bg"
@@ -90,13 +120,10 @@ export function HomePage() {
           backgroundImage: 'radial-gradient(ellipse at 72% 45%, var(--radial-a), transparent 60%)',
         }}
       >
-        {/* Interactive moving dot matrix + subtle constellation overlay */}
         <InteractiveDotMatrix />
         <ParticleBackground densityScale={0.5} />
 
-        {/* Upper hero body */}
         <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-1 flex-col px-4 pt-[70px] pb-3 sm:px-5 md:px-8 md:pt-[86px] md:pb-8">
-          {/* Status Pill (left) + Location & Live IST Clock (right) */}
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-line-strong bg-surface/80 px-4 py-1.5 backdrop-blur-sm">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -104,7 +131,7 @@ export function HomePage() {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
               </span>
               <span className="truncate text-xs font-medium text-ink sm:text-[13px]">
-                <span className="text-muted">Now:</span> {NOW_DATA.nowShort}
+                Building · Learning · Exploring
               </span>
             </div>
 
@@ -114,25 +141,21 @@ export function HomePage() {
             </p>
           </div>
 
-          {/* Two-column hero centerpiece: name + tagline + bio left, particle portrait right */}
           <div className="my-auto grid items-center gap-3 py-2 sm:gap-6 sm:py-4 md:grid-cols-[minmax(0,1.08fr)_minmax(290px,0.92fr)] lg:grid-cols-[minmax(0,1.02fr)_minmax(380px,0.98fr)] lg:pr-12">
             <div className="min-w-0">
               <MultilingualGlitchName />
 
-              {/* Bold colored positioning subtitle */}
               <p className="mt-1.5 font-display text-lg font-semibold leading-snug tracking-tight text-accent sm:mt-2 sm:text-2xl md:text-[26px] lg:text-[32px]">
                 {SITE.positioning}
               </p>
 
-              {/* Shorter concise bio on mobile, full bio on sm+ */}
               <p className="mt-2 max-w-lg text-[13.5px] leading-[1.55] text-muted sm:hidden">
-                CS student at AMU building computer vision, geospatial ML, full-stack apps &amp; robotics.
+                CS student at AMU building software, AI systems &amp; thoughtful web apps.
               </p>
               <p className="mt-3 hidden max-w-lg text-base leading-[1.68] text-muted sm:block">
                 {SITE.subline}
               </p>
 
-              {/* Primary actions grouped naturally below bio */}
               <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-4">
                 <Link
                   to="/projects"
@@ -168,12 +191,114 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Bottom pinned single-line mono tool marquee (smoothly reverses on hover) */}
         <ToolMarquee tools={MARQUEE_TOOLS} />
       </section>
 
-      {/* 2. Interactive About Me Bento Showcase */}
-      <AboutShowcase />
+      {/* 2. Remade Editorial About & Core Pillars (replaces "Pick a lens") */}
+      <section id="about" className="section-space scroll-mt-16 border-t border-line bg-bg-alt/70">
+        <div className="container-star">
+          <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left 6 cols: calm human statement */}
+            <Reveal className="lg:col-span-6">
+              <SectionLabel index="02" label="About" />
+              <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-tight text-ink sm:text-4xl lg:text-[42px]">
+                Building things that feel{' '}
+                <span className="text-accent">calm, thoughtful,</span> and genuinely useful.
+              </h2>
+              <p className="mt-5 max-w-lg text-sm leading-[1.8] text-muted sm:text-base">
+                I&apos;m a second-year Computer Science student at ZHCET, AMU who enjoys moving across software,
+                practical AI, and physical prototypes — keeping design quiet and engineering dependable.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/about"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-ink px-5 py-2 text-sm font-semibold text-bg transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-ink"
+                >
+                  <span>Read my story</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/life"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-line-strong bg-surface/75 px-5 py-2 text-sm font-medium text-ink transition-colors hover:border-star-border hover:text-star"
+                >
+                  <Compass className="h-4 w-4" />
+                  <span>Life apart from work</span>
+                </Link>
+              </div>
+            </Reveal>
+
+            {/* Right 6 cols: 3 sleek stacked pillar cards */}
+            <div className="flex flex-col gap-3.5 lg:col-span-6">
+              {PILLARS.map((item, idx) => {
+                const Icon = item.icon;
+                const isStar = item.accent === 'star';
+                return (
+                  <Reveal key={item.title} delay={idx * 0.06}>
+                    <motion.div
+                      whileHover={{ x: 6 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                      className="group flex items-start gap-4 rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-accent-border"
+                      style={{ boxShadow: 'var(--shadow-card)' }}
+                    >
+                      <span
+                        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
+                          isStar
+                            ? 'border-star-border bg-star-soft text-star'
+                            : 'border-accent-border bg-accent-soft text-accent'
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-display text-lg font-bold tracking-tight text-ink">
+                            {item.title}
+                          </h3>
+                          <span className="font-mono text-[10px] tracking-[0.1em] text-muted">
+                            {item.code}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.text}</p>
+                      </div>
+                    </motion.div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Minimal hairline snapshot row */}
+          <Reveal delay={0.12}>
+            <div className="mt-14 grid gap-6 border-t border-line pt-10 sm:grid-cols-3">
+              <div>
+                <p className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  <AnimatedCounter value={PROJECTS.length} pad={0} />
+                </p>
+                <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">
+                  Projects shared
+                </p>
+              </div>
+              <div>
+                <p className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  <AnimatedCounter value={100} pad={0} suffix="+" />
+                </p>
+                <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.09em] text-accent">
+                  Students mentored
+                </p>
+              </div>
+              <div>
+                <p className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  9.97
+                </p>
+                <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">
+                  Diploma CGPA · AMU
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       {/* 3. Selected Work */}
       <section id="work" className="section-space scroll-mt-16 bg-bg">
@@ -182,134 +307,295 @@ export function HomePage() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <SectionLabel index="03" label="Selected Work" />
-                <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-                  Four bright stars from the map
+                <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  A few things I&apos;ve been building
                 </h2>
               </div>
               <Link
                 to="/projects"
                 className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-accent transition-colors hover:text-accent-hover"
               >
-                <span>All {PROJECTS.length} projects &amp; sky map</span>
+                <span>View all projects</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </Reveal>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
             {featuredProjects.map((project, idx) => (
-              <Reveal key={project.slug} delay={idx * 0.06}>
+              <Reveal key={project.slug} delay={idx * 0.05}>
                 <ProjectCard project={project} />
               </Reveal>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* 4. Numbers Strip */}
-      <section id="snapshot" className="scroll-mt-16 border-y border-line bg-bg-alt py-16 md:py-20">
-        <div className="container-star">
-          <Reveal>
-            <SectionLabel index="04" label="At a Glance" className="mb-8" />
-            <div className="grid gap-8 sm:grid-cols-3">
-              <div className="border-l-2 border-star-border pl-5">
-                <p className="font-display text-4xl font-bold tracking-tight text-star sm:text-5xl">
-                  <AnimatedCounter value={PROJECTS.length} />
-                </p>
-                <p className="font-mono-label mt-2 text-ink">Projects documented</p>
-                <p className="mt-1 text-sm text-muted">Computer vision, web platforms &amp; embedded robotics.</p>
-              </div>
-
-              <div className="border-l-2 border-star-border pl-5">
-                <p className="font-display text-4xl font-bold tracking-tight text-star sm:text-5xl">
-                  <AnimatedCounter value={EXPERIENCE.length} />
-                </p>
-                <p className="font-mono-label mt-2 text-ink">Internships &amp; training</p>
-                <p className="mt-1 text-sm text-muted">OptiExacta Labs LLP &amp; India Space Lab.</p>
-              </div>
-
-              <div className="border-l-2 border-star-border pl-5">
-                <p className="font-display text-4xl font-bold tracking-tight text-star sm:text-5xl">
-                  <AnimatedCounter value={100} pad={0} suffix="+" />
-                </p>
-                <p className="font-mono-label mt-2 text-ink">Students mentored</p>
-                <p className="mt-1 text-sm text-muted">Hands-on robotics outreach with VyomikX, AMU.</p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 5. How I Build */}
-      <section id="workflow" className="section-space scroll-mt-16 bg-bg">
-        <div className="container-star">
-          <Reveal>
-            <SectionLabel index="05" label="How I Build" />
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              From raw signal to working system
-            </h2>
-          </Reveal>
-
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW_STEPS.map((step, idx) => {
-              const Icon = step.icon;
-              return (
-                <Reveal key={step.title} delay={idx * 0.05}>
-                  <div className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-6 transition-all duration-200 hover:-translate-y-1 hover:border-accent-border hover:shadow-[var(--shadow-card)]">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-105">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="font-mono text-xs text-star">{step.num}</span>
-                    </div>
-                    <h3 className="mt-5 font-display text-xl font-semibold text-ink">
-                      {step.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted">{step.text}</p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Now Panel */}
-      <section id="now" className="section-space scroll-mt-16 border-t border-line bg-bg-alt">
-        <div className="container-star">
-          <Reveal>
-            <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 md:p-10">
-              <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
-                <div>
-                  <SectionLabel index="06" label="Now" className="mb-2" />
-                  <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-                    Current orbit
-                  </h2>
-                </div>
-                <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-                  <Cpu className="h-3.5 w-3.5 text-star" />
-                  <span>Updated {NOW_DATA.updated}</span>
+          <Reveal delay={0.1}>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-accent-border/70 bg-surface/55 px-5 py-4">
+              <div className="flex items-center gap-3">
+                <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-65 motion-safe:animate-ping" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
                 </span>
+                <p className="text-sm text-muted">
+                  <strong className="font-semibold text-ink">Incubating</strong> — a lot more projects and experiments are coming soon.
+                </p>
+              </div>
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-accent transition hover:underline underline-offset-4"
+              >
+                <span>See all</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 4. Interactive Approach Stepper */}
+      <section id="principles" className="scroll-mt-16 border-y border-line bg-bg-alt/60 py-16 md:py-24">
+        <div className="container-star">
+          <Reveal>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <SectionLabel index="04" label="Approach" />
+                <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  How I like to work
+                </h2>
+              </div>
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted tabular-nums">
+                Step {currentPrinciple.num} / 0{PRINCIPLES.length}
+              </span>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <div className="mt-10">
+              {/* Interactive clickable step bar with gliding active line */}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+                {PRINCIPLES.map((step, idx) => {
+                  const active = idx === activeStep;
+                  return (
+                    <button
+                      key={step.title}
+                      type="button"
+                      onClick={() => setActiveStep(idx)}
+                      className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 ${
+                        active
+                          ? 'border-accent bg-surface shadow-[var(--shadow-card)]'
+                          : 'border-line bg-surface/55 hover:border-line-strong hover:bg-surface/85'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 bottom-0 h-[2.5px] transition-all duration-300 ${
+                          active ? 'bg-accent' : idx < activeStep ? 'bg-star/55' : 'bg-transparent'
+                        }`}
+                      />
+                      <span
+                        className={`font-mono text-[10px] tracking-[0.1em] transition-colors ${
+                          active ? 'text-accent' : 'text-muted group-hover:text-star'
+                        }`}
+                      >
+                        {step.num}
+                      </span>
+                      <p className="mt-1.5 font-display text-base font-bold text-ink sm:text-lg">
+                        {step.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-muted">{step.tagline}</p>
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="mt-6 grid gap-6 md:grid-cols-3">
-                {NOW_DATA.items.map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-xl border border-line bg-surface-soft p-5 transition-colors duration-200 hover:border-accent-border"
+              {/* Active Principle Spotlight Panel */}
+              <div
+                style={{ boxShadow: 'var(--shadow-card)' }}
+                className="relative mt-5 overflow-hidden rounded-[24px] border border-line-strong bg-surface p-6 sm:p-8"
+              >
+                {/* Thin live progress track */}
+                <div className="mb-6 h-[2px] w-full overflow-hidden rounded-full bg-line">
+                  <motion.div
+                    animate={{ width: `${((activeStep + 1) / PRINCIPLES.length) * 100}%` }}
+                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full rounded-full bg-gradient-to-r from-star to-accent"
+                  />
+                </div>
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentPrinciple.num}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                    className="grid items-end gap-6 md:grid-cols-12"
                   >
-                    <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-star">
-                      {item.label}
-                    </p>
-                    <h3 className="mt-2 font-display text-lg font-semibold text-ink">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">{item.detail}</p>
-                  </div>
-                ))}
+                    <div className="md:col-span-8">
+                      <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-accent">
+                        {currentPrinciple.num} · {currentPrinciple.tagline}
+                      </span>
+                      <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                        {currentPrinciple.title}
+                      </h3>
+                      <p className="mt-3 max-w-2xl text-base leading-[1.75] text-muted">
+                        {currentPrinciple.text}
+                      </p>
+                      <p className="mt-3 border-l-2 border-star/70 pl-4 font-serif text-[15px] italic text-ink/85">
+                        {currentPrinciple.note}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-start md:col-span-4 md:justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setActiveStep((prev) => (prev + 1) % PRINCIPLES.length)}
+                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent transition hover:bg-accent hover:text-accent-ink"
+                      >
+                        <span>{activeStep === PRINCIPLES.length - 1 ? 'Start over' : 'Next step'}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* 5. Asymmetric Bento Closing Portals */}
+      <section id="explore" className="section-space scroll-mt-16 bg-bg">
+        <div className="container-star">
+          <Reveal>
+            <SectionLabel index="05" label="Keep Exploring" className="mb-6" />
+          </Reveal>
+
+          <div className="grid gap-5 lg:grid-cols-12">
+            {/* Left 7 Cols: Projects Constellation Portal */}
+            <Reveal className="lg:col-span-7">
+              <Link
+                to="/projects"
+                style={{ boxShadow: 'var(--shadow-card)' }}
+                className="group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-[28px] border border-line-strong bg-surface p-7 transition-all duration-300 hover:-translate-y-1 hover:border-accent-border sm:p-9"
+              >
+                <div aria-hidden="true" className="blueprint-grid pointer-events-none absolute inset-0 opacity-45" />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full opacity-60 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
+                  style={{ background: 'var(--accent-soft)' }}
+                />
+
+                {/* Subtle decorative constellation dots */}
+                <svg
+                  viewBox="0 0 180 120"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-6 bottom-6 hidden h-28 w-44 opacity-50 transition-opacity duration-300 group-hover:opacity-90 sm:block"
+                >
+                  <path
+                    d="M24 88 L68 54 L112 72 L156 26"
+                    fill="none"
+                    stroke="var(--accent-border)"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 5"
+                  />
+                  <circle cx="24" cy="88" r="3.2" fill="var(--star)" />
+                  <circle cx="68" cy="54" r="4" fill="var(--accent)" />
+                  <circle cx="112" cy="72" r="3" fill="var(--star)" />
+                  <circle cx="156" cy="26" r="4.5" fill="var(--accent)" />
+                </svg>
+
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-accent">
+                    <Layers className="h-3 w-3" />
+                    <span>Work &amp; Builds</span>
+                  </span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface-soft text-muted transition-all duration-200 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink">
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+
+                <div className="relative z-10 mt-10 max-w-md">
+                  <h3 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-[34px]">
+                    Explore all projects
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                    Walk through the full archive, architecture diagrams, and interactive constellation map.
+                  </p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-accent">
+                    <span>Open projects</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+
+            {/* Right 5 Cols: Life Apart From Work Orbital Portal */}
+            <Reveal delay={0.08} className="lg:col-span-5">
+              <Link
+                to="/life"
+                style={{ boxShadow: 'var(--shadow-card)' }}
+                className="group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-[28px] border border-line-strong bg-surface p-7 transition-all duration-300 hover:-translate-y-1 hover:border-star-border sm:p-9"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full opacity-60 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
+                  style={{ background: 'var(--star-soft)' }}
+                />
+
+                {/* Tilted mini orbital ring graphic */}
+                <svg
+                  viewBox="0 0 140 140"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-4 -right-6 h-36 w-36 opacity-55 transition-transform duration-700 group-hover:rotate-12 group-hover:opacity-90"
+                >
+                  <ellipse
+                    cx="70"
+                    cy="70"
+                    rx="54"
+                    ry="24"
+                    fill="none"
+                    stroke="var(--star-border)"
+                    strokeWidth="1.2"
+                    transform="rotate(-28 70 70)"
+                  />
+                  <ellipse
+                    cx="70"
+                    cy="70"
+                    rx="42"
+                    ry="16"
+                    fill="none"
+                    stroke="var(--accent-border)"
+                    strokeWidth="1"
+                    strokeDasharray="3 5"
+                    transform="rotate(36 70 70)"
+                  />
+                  <circle cx="70" cy="70" r="4" fill="var(--accent)" />
+                  <circle cx="116" cy="48" r="2.8" fill="var(--star)" />
+                </svg>
+
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-star-border bg-star-soft px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-star">
+                    <Compass className="h-3 w-3" />
+                    <span>Beyond Code</span>
+                  </span>
+                </div>
+
+                <div className="relative z-10 mt-10">
+                  <h3 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-[30px]">
+                    Life apart from work
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                    Night skies, travel wishlist, Ladakh passes, quiet notes, poetry, and music.
+                  </p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-star">
+                    <span>Enter orbit</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          </div>
         </div>
       </section>
     </>

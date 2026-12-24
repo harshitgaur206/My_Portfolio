@@ -5,9 +5,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   Check,
-  Compass,
   Copy,
-  FileText,
   Github,
   Linkedin,
   Mail,
@@ -78,8 +76,8 @@ export function Footer({ onOpenTerminal }: FooterProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center overflow-hidden select-none sm:bottom-6"
       >
-        <span className="whitespace-nowrap font-display text-[clamp(4.2rem,15vw,13rem)] font-bold leading-none tracking-[-0.05em] text-ink opacity-[0.03]">
-          NEXT ORBIT
+        <span className="whitespace-nowrap font-display text-[clamp(3.2rem,12.5vw,11rem)] font-bold leading-none tracking-[-0.04em] text-ink opacity-[0.03]">
+          HARSHIT GAUR
         </span>
       </div>
 
@@ -113,7 +111,7 @@ export function Footer({ onOpenTerminal }: FooterProps) {
               </h2>
 
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-                Open to SWE / AI internships, geospatial &amp; vision research collaborations, and hands-on team builds.
+                Open to tech roles, internships, collaborations, and meaningful builds.
                 <span className="mt-1 block font-mono text-[10.5px] uppercase tracking-[0.08em] text-star sm:hidden">
                   Aligarh, IN · {istTime} IST
                 </span>
@@ -220,7 +218,7 @@ export function Footer({ onOpenTerminal }: FooterProps) {
                 </button>
               </div>
 
-              {/* 2×2 Interactive Channel Grid */}
+              {/* Clean 2-Tile Interactive Channel Grid */}
               <div className="grid grid-cols-2 gap-2.5">
                 <motion.a
                   whileHover={{ y: -3 }}
@@ -229,7 +227,7 @@ export function Footer({ onOpenTerminal }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub profile"
-                  className="group/tile flex min-h-[76px] flex-col justify-between rounded-2xl border border-line bg-surface-soft/80 p-3.5 transition-colors hover:border-accent-border hover:bg-surface-soft"
+                  className="group/tile flex min-h-[82px] flex-col justify-between rounded-2xl border border-line bg-surface-soft/80 p-3.5 transition-colors hover:border-accent-border hover:bg-surface-soft"
                 >
                   <div className="flex items-center justify-between">
                     <Github className="h-4 w-4 text-ink transition-colors group-hover/tile:text-accent" />
@@ -248,7 +246,7 @@ export function Footer({ onOpenTerminal }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn profile"
-                  className="group/tile flex min-h-[76px] flex-col justify-between rounded-2xl border border-line bg-surface-soft/80 p-3.5 transition-colors hover:border-star-border hover:bg-surface-soft"
+                  className="group/tile flex min-h-[82px] flex-col justify-between rounded-2xl border border-line bg-surface-soft/80 p-3.5 transition-colors hover:border-star-border hover:bg-surface-soft"
                 >
                   <div className="flex items-center justify-between">
                     <Linkedin className="h-4 w-4 text-ink transition-colors group-hover/tile:text-star" />
@@ -259,49 +257,11 @@ export function Footer({ onOpenTerminal }: FooterProps) {
                     <p className="truncate font-mono text-[9.5px] text-muted">Connect</p>
                   </div>
                 </motion.a>
-
-                <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>
-                  <Link
-                    to="/projects"
-                    className="group/tile flex min-h-[76px] flex-col justify-between rounded-2xl border border-line bg-surface-soft/80 p-3.5 transition-colors hover:border-star-border hover:bg-surface-soft"
-                  >
-                    <div className="flex items-center justify-between">
-                      <Compass className="h-4 w-4 text-ink transition-colors group-hover/tile:text-star" />
-                      <ArrowUpRight className="h-3.5 w-3.5 text-muted transition-transform group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5 group-hover/tile:text-star" />
-                    </div>
-                    <div>
-                      <p className="font-display text-sm font-semibold text-ink">Projects</p>
-                      <p className="truncate font-mono text-[9.5px] text-muted">Map &amp; builds</p>
-                    </div>
-                  </Link>
-                </motion.div>
-
-                <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>
-                  <Link
-                    to="/resume"
-                    className="group/tile flex min-h-[76px] flex-col justify-between rounded-2xl border border-line bg-surface-soft/80 p-3.5 transition-colors hover:border-accent-border hover:bg-surface-soft"
-                  >
-                    <div className="flex items-center justify-between">
-                      <FileText className="h-4 w-4 text-ink transition-colors group-hover/tile:text-accent" />
-                      <ArrowUpRight className="h-3.5 w-3.5 text-muted transition-transform group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5 group-hover/tile:text-accent" />
-                    </div>
-                    <div>
-                      <p className="font-display text-sm font-semibold text-ink">Resume</p>
-                      <p className="truncate font-mono text-[9.5px] text-muted">CV &amp; 1-page PDF</p>
-                    </div>
-                  </Link>
-                </motion.div>
               </div>
             </div>
 
-            {/* Bottom compact route row + Back to top */}
-            <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-              <nav aria-label="Footer quick links" className="flex flex-wrap items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.07em] text-muted">
-                <Link to="/about" className="transition-colors hover:text-accent">About</Link>
-                <Link to="/life" className="transition-colors hover:text-accent">Me</Link>
-                <Link to="/music" className="transition-colors hover:text-accent">Music</Link>
-              </nav>
-
+            {/* Bottom Back to top */}
+            <div className="relative z-10 mt-5 flex items-center justify-end border-t border-line pt-4">
               <motion.button
                 type="button"
                 whileHover={{ y: -2 }}
@@ -317,11 +277,10 @@ export function Footer({ onOpenTerminal }: FooterProps) {
         </div>
 
         {/* Clean grounded colophon bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-2 border-t border-line pt-6 text-center font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted sm:flex-row sm:text-left">
+        <div className="mt-12 flex items-center justify-center border-t border-line pt-6 text-center font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
           <span>
-            © {new Date().getFullYear()} {SITE.name} · {SITE.location}
+            © {new Date().getFullYear()} {SITE.name}
           </span>
-          <span>Built with React, TypeScript &amp; Tailwind CSS.</span>
         </div>
       </div>
     </footer>

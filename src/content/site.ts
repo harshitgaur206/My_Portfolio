@@ -6,7 +6,7 @@ export const SITE = {
   eyebrow: '// HARSHIT GAUR · B.TECH CSE · ZHCET, AMU',
   positioning: 'I build systems that see, sense and predict.',
   subline:
-    'Second-year CS student at Aligarh Muslim University building real-time computer vision, geospatial ML models, full-stack software, and embedded robotics.',
+    'Second-year CS student at Aligarh Muslim University building software, AI systems, and thoughtful web experiences.',
   location: 'Aligarh · ZHCET, AMU',
   homeRegion: 'Aligarh / Delhi NCR, India',
   email: 'hgaur9368@gmail.com',
@@ -83,9 +83,9 @@ export const LEADERSHIP = [
     summary: 'Building open-access tooling, documentation, and web infrastructure (vyomikx.in) for student robotics builders — helping mentor 100+ school students across outreach visits.',
   },
   {
-    role: 'Lead',
+    role: 'Tech Team Member',
     org: 'Innoverse Club, ZHCET (AMU)',
-    summary: 'Running technical initiatives, community sessions, and cross-year student collaboration.',
+    summary: 'Contributing to technical initiatives, web builds, and cross-year student collaboration.',
   },
   {
     role: 'Web Developer',
@@ -116,7 +116,7 @@ export const TIMELINE = [
     date: 'Jul 2025 – Present',
     title: 'B.Tech in Computer Science & Engineering',
     place: 'ZHCET, Aligarh Muslim University · 9.19 / 10 CGPA',
-    detail: 'Entered 2nd year focusing on computer vision, geospatial ML research, and student robotics through VyomikX and Innoverse.',
+    detail: 'Entered 2nd year focusing on software engineering, AI systems, and student robotics through VyomikX and Innoverse.',
   },
   {
     date: 'Jun – Oct 2026',
@@ -126,8 +126,8 @@ export const TIMELINE = [
   },
   {
     date: '2026',
-    title: 'AMU LST Research & Smart India Hackathon',
-    place: '3 SIH Problem Statements · Research Presented',
-    detail: 'Presented clear-sky LST emulator transferability across 16 Indo-Gangetic Plain sites and submitted solutions for PS 26118, PS 26032, and PS 26004.',
+    title: 'Research & Independent Builds',
+    place: 'Aligarh Muslim University',
+    detail: 'Presented clear-sky LST research at AMU and continued shipping practical AI, web, and hardware prototypes.',
   },
 ] as const;

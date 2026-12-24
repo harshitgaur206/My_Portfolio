@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Interactive3DOrb } from '../Interactive3DOrb';
+import { SubtleGlyphMatrix } from '../SubtleGlyphMatrix';
 
 interface LifeLoadingScreenProps {
   /** Called once the loader finishes or is skipped. */
@@ -7,36 +9,19 @@ interface LifeLoadingScreenProps {
 }
 
 const TARGET_HEADING = 'Life apart from work';
-const GLITCH_CHARS = '01/#+*◇✦∆Ω∑§';
+const GLITCH_CHARS = '·:=-+';
 const ACCENT_START = 5; // index where "apart from work" begins
 
 const STATUS_LINES = [
-  'Plotting 8 planets & live stars…',
+  'Plotting planets & live stars…',
   'Spinning up the globe…',
   'Tuning the Ladakh road…',
   'Queuing late-night vinyl…',
 ] as const;
 
-const AMBIENT_STARS = [
-  { left: '8%', top: '16%', size: 2.5, delay: 0.1, dur: 2.4, cross: false, accent: false },
-  { left: '20%', top: '78%', size: 2, delay: 0.4, dur: 2.8, cross: false, accent: true },
-  { left: '14%', top: '46%', size: 13, delay: 0.2, dur: 3.1, cross: true, accent: true },
-  { left: '32%', top: '12%', size: 2, delay: 0.5, dur: 2.5, cross: false, accent: false },
-  { left: '44%', top: '86%', size: 2.5, delay: 0.3, dur: 2.9, cross: false, accent: false },
-  { left: '68%', top: '14%', size: 12, delay: 0.15, dur: 3.2, cross: true, accent: false },
-  { left: '80%', top: '26%', size: 2, delay: 0.6, dur: 2.3, cross: false, accent: true },
-  { left: '90%', top: '62%', size: 2.5, delay: 0.25, dur: 2.7, cross: false, accent: false },
-  { left: '83%', top: '82%', size: 11, delay: 0.45, dur: 3.0, cross: true, accent: true },
-  { left: '58%', top: '76%', size: 1.8, delay: 0.7, dur: 2.6, cross: false, accent: false },
-  { left: '28%', top: '66%', size: 1.8, delay: 0.35, dur: 2.2, cross: false, accent: false },
-  { left: '92%', top: '18%', size: 2, delay: 0.55, dur: 2.8, cross: false, accent: false },
-] as const;
+const TOTAL_MS = 4200;
 
-const TOTAL_MS = 2600;
-const RING_RADIUS = 88;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const TICK_ANGLES = Array.from({ length: 24 }, (_, i) => i * 15);
-
+/** Gentle reveal where words lock in quickly with minimal dot/dash shimmer so text stays readable. */
 function scrambleText(target: string, revealRatio: number, tickSeed: number): string {
   const revealed = Math.floor(revealRatio * target.length);
   let out = '';
@@ -46,11 +31,10 @@ function scrambleText(target: string, revealRatio: number, tickSeed: number): st
       out += ' ';
       continue;
     }
-    if (i < revealed) {
+    if (i < revealed || (i + tickSeed) % 3 === 0) {
       out += ch;
     } else {
-      const idx = Math.abs((i * 7 + tickSeed * 3) % GLITCH_CHARS.length);
-      out += GLITCH_CHARS[idx];
+      out += GLITCH_CHARS[(i + tickSeed) % GLITCH_CHARS.length];
     }
   }
   return out;
@@ -85,44 +69,50 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
     let exitTimer: number | undefined;
     let pulseTimer: number | undefined;
     let lastScrambleBucket = -1;
-    let triggeredMidGlitch = false;
+    let triggeredPulse1 = false;
+    let triggeredPulse2 = false;
     const start = performance.now();
 
-    // Initial crisp slice glitch right on entry
-    setGlitching(true);
-    pulseTimer = window.setTimeout(() => setGlitching(false), 620);
+    const triggerSoftGlitch = (durationMs = 320) => {
+      setGlitching(true);
+      if (pulseTimer) window.clearTimeout(pulseTimer);
+      pulseTimer = window.setTimeout(() => setGlitching(false), durationMs);
+    };
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / TOTAL_MS);
-      const eased = 1 - Math.pow(1 - t, 2.35);
+      const eased = 1 - Math.pow(1 - t, 2.1);
       const pct = Math.round(eased * 100);
       setProgress(pct);
       setStatusIdx(Math.min(STATUS_LINES.length - 1, Math.floor(t * STATUS_LINES.length)));
 
-      // Smooth scramble-decode heading over the first 60% of the intro
-      if (t < 0.62) {
-        const bucket = Math.floor((now - start) / 48);
+      // Crisp, quick shimmer-decode over the first 28% (~1.2s) — fully readable for the remaining ~3s
+      if (t < 0.28) {
+        const bucket = Math.floor((now - start) / 70);
         if (bucket !== lastScrambleBucket) {
           lastScrambleBucket = bucket;
-          const revealRatio = Math.min(1, t / 0.56);
+          const revealRatio = Math.min(1, 0.35 + (t / 0.28) * 0.65);
           setDisplayText(scrambleText(TARGET_HEADING, revealRatio, bucket));
         }
       } else {
         setDisplayText(TARGET_HEADING);
       }
 
-      // Secondary crisp chromatic glitch pulse right before exit lock-in
-      if (t >= 0.78 && !triggeredMidGlitch) {
-        triggeredMidGlitch = true;
-        setGlitching(true);
-        pulseTimer = window.setTimeout(() => setGlitching(false), 580);
+      // Two brief, tasteful micro-glitch slices once the text is locked & easy to read
+      if (t >= 0.34 && !triggeredPulse1) {
+        triggeredPulse1 = true;
+        triggerSoftGlitch(320);
+      }
+      if (t >= 0.72 && !triggeredPulse2) {
+        triggeredPulse2 = true;
+        triggerSoftGlitch(320);
       }
 
       if (t < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         setDisplayText(TARGET_HEADING);
-        exitTimer = window.setTimeout(() => setVisible(false), 200);
+        exitTimer = window.setTimeout(() => setVisible(false), 260);
       }
     };
 
@@ -136,19 +126,11 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
     };
   }, []);
 
-  const handleSkip = () => {
-    setDisplayText(TARGET_HEADING);
-    setProgress(100);
-    setVisible(false);
-  };
-
-  const progressAngleRad = ((progress / 100) * 360 - 90) * (Math.PI / 180);
-  const progressHeadX = 110 + RING_RADIUS * Math.cos(progressAngleRad);
-  const progressHeadY = 110 + RING_RADIUS * Math.sin(progressAngleRad);
-  const dashOffset = RING_CIRCUMFERENCE * (1 - progress / 100);
-
   const leadPart = displayText.slice(0, ACCENT_START);
   const accentPart = displayText.slice(ACCENT_START);
+  const lockPhase: 'locked' | 'clicking' | 'unlocked' =
+    progress >= 62 ? 'unlocked' : progress >= 42 ? 'clicking' : 'locked';
+  const isUnlocked = lockPhase === 'unlocked';
 
   return (
     <AnimatePresence onExitComplete={onComplete}>
@@ -163,259 +145,141 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[80] flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-bg px-5 text-center"
         >
-          {/* Ambient radial aura */}
+          {/* Ambient drifting multilingual glyph matrix (matches About astrolabe scene) */}
+          <SubtleGlyphMatrix />
+
+          {/* Soft vignette so centerpiece pops cleanly */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 50% 42%, var(--star-soft) 0%, transparent 46%), radial-gradient(circle at 50% 50%, var(--accent-soft) 0%, transparent 58%)',
+                'radial-gradient(circle at 50% 44%, var(--star-soft) 0%, transparent 45%), radial-gradient(circle at 50% 50%, transparent 35%, var(--bg) 92%)',
             }}
           />
 
-          {/* Subtle dot grid texture */}
-          <div aria-hidden="true" className="blueprint-grid pointer-events-none absolute inset-0 opacity-45" />
-
-          {/* Twinkling ambient stars & + sparkles */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            {AMBIENT_STARS.map((star, idx) => (
-              <motion.span
-                key={idx}
-                initial={{ opacity: 0.15, scale: 0.7 }}
-                animate={{ opacity: [0.16, 0.88, 0.16], scale: [0.75, 1.18, 0.75] }}
-                transition={{
-                  duration: star.dur,
-                  delay: star.delay,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-                style={{ left: star.left, top: star.top }}
-                className={`absolute select-none ${
-                  star.accent ? 'text-accent' : 'text-star'
-                } ${idx > 7 ? 'hidden sm:block' : ''}`}
-              >
-                {star.cross ? (
-                  <span style={{ fontSize: star.size }} className="font-mono leading-none">
-                    +
-                  </span>
-                ) : (
-                  <span
-                    style={{ width: star.size, height: star.size }}
-                    className={`block rounded-full ${star.accent ? 'bg-accent' : 'bg-ink/70'}`}
-                  />
-                )}
-              </motion.span>
-            ))}
-          </div>
-
-          {/* Top-right Skip button */}
-          <button
-            type="button"
-            onClick={handleSkip}
-            className="absolute top-5 right-5 z-10 inline-flex items-center rounded-full border border-line-strong bg-surface/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted backdrop-blur-sm transition hover:border-accent hover:text-accent sm:top-7 sm:right-7"
-          >
-            Skip
-          </button>
-
-          {/* Centerpiece: Animated Multi-Axis Gyroscopic Orrery */}
+          {/* Centerpiece: Exact 3D celestial astrolabe orb from About page */}
           <div className="relative z-10 flex flex-col items-center">
             <motion.div
-              initial={{ opacity: 0, scale: 0.82 }}
+              initial={{ opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex h-52 w-52 items-center justify-center sm:h-60 sm:w-60"
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="relative flex w-[260px] items-center justify-center sm:w-[320px] md:w-[350px]"
             >
-              {/* Expanding gravity/radar ripple rings */}
-              {[0, 0.9].map((delay) => (
-                <motion.span
-                  key={delay}
-                  aria-hidden="true"
-                  initial={{ scale: 0.38, opacity: 0.55 }}
-                  animate={{ scale: 1.08, opacity: 0 }}
-                  transition={{ duration: 2.1, delay, repeat: Infinity, ease: 'easeOut' }}
-                  className="pointer-events-none absolute inset-0 rounded-full border border-accent/45"
-                />
-              ))}
+              <Interactive3DOrb ambientOnly className="w-full" />
 
-              {/* Main precision SVG orrery */}
-              <svg viewBox="0 0 220 220" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-                {/* Outer rotating degree reticle with 24 compass ticks */}
-                <motion.g
-                  style={{ originX: '110px', originY: '110px' }}
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
+              {/* Center animated unlocking padlock sigil */}
+              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+                {/* Expanding unlock shockwave ring */}
+                <AnimatePresence>
+                  {isUnlocked && (
+                    <motion.span
+                      key="unlock-burst"
+                      aria-hidden="true"
+                      initial={{ scale: 0.85, opacity: 0.8 }}
+                      animate={{ scale: 2.35, opacity: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute h-16 w-16 rounded-full border-2 border-accent"
+                    />
+                  )}
+                </AnimatePresence>
+
+                <motion.div
+                  animate={
+                    isUnlocked
+                      ? { scale: [1, 1.14, 1.04] }
+                      : lockPhase === 'clicking'
+                        ? { scale: [1, 0.94, 1.02] }
+                        : { scale: 1 }
+                  }
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative flex h-16 w-16 items-center justify-center sm:h-[72px] sm:w-[72px]"
                 >
-                  <circle
-                    cx="110"
-                    cy="110"
-                    r="102"
-                    fill="none"
-                    stroke="var(--border-strong)"
-                    strokeWidth="0.9"
-                    strokeDasharray="2 7"
-                  />
-                  {TICK_ANGLES.map((deg) => {
-                    const isMajor = deg % 90 === 0;
-                    return (
-                      <line
-                        key={deg}
-                        x1="110"
-                        y1={isMajor ? '4' : '9'}
-                        x2="110"
-                        y2={isMajor ? '14' : '13'}
-                        stroke={isMajor ? 'var(--accent)' : 'var(--border-strong)'}
-                        strokeWidth={isMajor ? '1.6' : '0.9'}
-                        transform={`rotate(${deg} 110 110)`}
+                  {/* Delicate rotating segmented targeting ring */}
+                  <svg
+                    viewBox="0 0 64 64"
+                    aria-hidden="true"
+                    className={`absolute inset-0 h-full w-full ${
+                      isUnlocked
+                        ? 'motion-safe:animate-[spin_6s_linear_infinite]'
+                        : 'motion-safe:animate-[spin_14s_linear_infinite]'
+                    }`}
+                  >
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="29"
+                      fill="none"
+                      stroke="var(--accent)"
+                      strokeOpacity={isUnlocked ? '0.95' : lockPhase === 'clicking' ? '0.75' : '0.45'}
+                      strokeWidth={isUnlocked ? '1.6' : '1.2'}
+                      strokeDasharray={isUnlocked ? '14 5 4 5' : '10 6 3 6'}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+
+                  {/* Soft translucent glass core disc */}
+                  <span
+                    style={{
+                      backgroundColor: 'var(--surface-header)',
+                      boxShadow: isUnlocked
+                        ? '0 0 28px var(--accent-soft), 0 0 0 1px var(--accent-border)'
+                        : '0 0 16px rgba(0,0,0,0.12)',
+                    }}
+                    className="relative flex h-12 w-12 items-center justify-center rounded-full border border-accent-border/80 backdrop-blur-md transition-colors duration-300 sm:h-14 sm:w-14"
+                  >
+                    {/* Animated padlock SVG: closes -> clicks down -> lifts & swings open */}
+                    <svg viewBox="0 0 24 24" className="h-5 w-5 overflow-visible sm:h-6 sm:w-6" fill="none" aria-hidden="true">
+                      <motion.path
+                        d="M8 10.5V7a4 4 0 0 1 8 0v3.5"
+                        stroke="var(--accent)"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        initial={false}
+                        animate={
+                          isUnlocked
+                            ? { y: -3.6, x: 1.4, rotate: 28 }
+                            : lockPhase === 'clicking'
+                              ? { y: 0.9, x: 0, rotate: 0 }
+                              : { y: 0, x: 0, rotate: 0 }
+                        }
+                        style={{ originX: '16px', originY: '10.5px' }}
+                        transition={{ type: 'spring', stiffness: 320, damping: 18 }}
                       />
-                    );
-                  })}
-                </motion.g>
-
-                {/* Progress arc track + active fill + orbiting head dot */}
-                <circle
-                  cx="110"
-                  cy="110"
-                  r={RING_RADIUS}
-                  fill="none"
-                  stroke="var(--border)"
-                  strokeWidth="1.2"
-                />
-                <circle
-                  cx="110"
-                  cy="110"
-                  r={RING_RADIUS}
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeDasharray={RING_CIRCUMFERENCE}
-                  strokeDashoffset={dashOffset}
-                  transform="rotate(-90 110 110)"
-                />
-                {progress > 1 && (
-                  <g>
-                    <circle cx={progressHeadX} cy={progressHeadY} r="6.5" fill="var(--accent-soft)" />
-                    <circle cx={progressHeadX} cy={progressHeadY} r="3.4" fill="var(--accent)" />
-                  </g>
-                )}
-
-                {/* Orbit Plane 1 (-28°): Fast orange comet with curved trail */}
-                <g transform="rotate(-28 110 110)">
-                  <ellipse
-                    cx="110"
-                    cy="110"
-                    rx="72"
-                    ry="29"
-                    fill="none"
-                    stroke="var(--accent-border)"
-                    strokeWidth="1.15"
-                    strokeDasharray="1 5"
-                  />
-                  <motion.ellipse
-                    cx="110"
-                    cy="110"
-                    rx="72"
-                    ry="29"
-                    fill="none"
-                    stroke="var(--accent)"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeDasharray="36 300"
-                    animate={{ strokeDashoffset: [0, -336] }}
-                    transition={{ duration: 2.3, repeat: Infinity, ease: 'linear' }}
-                  />
-                </g>
-
-                {/* Orbit Plane 2 (+32°): Reverse teal-star comet + Saturn planet */}
-                <g transform="rotate(32 110 110)">
-                  <ellipse
-                    cx="110"
-                    cy="110"
-                    rx="66"
-                    ry="25"
-                    fill="none"
-                    stroke="var(--star-border)"
-                    strokeWidth="1.1"
-                  />
-                  <motion.ellipse
-                    cx="110"
-                    cy="110"
-                    rx="66"
-                    ry="25"
-                    fill="none"
-                    stroke="var(--star)"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeDasharray="28 280"
-                    animate={{ strokeDashoffset: [0, 308] }}
-                    transition={{ duration: 2.8, repeat: Infinity, ease: 'linear' }}
-                  />
-                </g>
-
-                {/* Orbit Plane 3 (+82°): Steep vertical golden-highlight orbit */}
-                <g transform="rotate(82 110 110)">
-                  <ellipse
-                    cx="110"
-                    cy="110"
-                    rx="58"
-                    ry="20"
-                    fill="none"
-                    stroke="var(--border-strong)"
-                    strokeWidth="0.95"
-                    strokeDasharray="3 5"
-                  />
-                  <motion.ellipse
-                    cx="110"
-                    cy="110"
-                    rx="58"
-                    ry="20"
-                    fill="none"
-                    stroke="var(--highlight)"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeDasharray="18 242"
-                    animate={{ strokeDashoffset: [0, -260] }}
-                    transition={{ duration: 1.9, repeat: Infinity, ease: 'linear' }}
-                  />
-                </g>
-
-                {/* Orbiting mini ringed Saturn */}
-                <motion.g
-                  style={{ originX: '110px', originY: '110px' }}
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 4.8, repeat: Infinity, ease: 'linear' }}
-                >
-                  <g transform="translate(110 42) rotate(-18)">
-                    <ellipse cx="0" cy="0" rx="8.5" ry="2.7" fill="none" stroke="var(--accent)" strokeWidth="1.15" />
-                    <circle cx="0" cy="0" r="4" fill="var(--highlight)" stroke="var(--bg)" strokeWidth="0.8" />
-                  </g>
-                </motion.g>
-
-                {/* Counter-orbiting crisp ink/star moon */}
-                <motion.g
-                  style={{ originX: '110px', originY: '110px' }}
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 3.4, repeat: Infinity, ease: 'linear' }}
-                >
-                  <circle cx="110" cy="158" r="3.2" fill="var(--star)" />
-                  <circle cx="152" cy="110" r="2.2" fill="var(--ink)" opacity="0.85" />
-                </motion.g>
-              </svg>
-
-              {/* Faceted spinning star core */}
-              <motion.div
-                animate={{ scale: [0.92, 1.08, 0.92], rotate: [0, 90, 180] }}
-                transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative flex h-12 w-12 items-center justify-center rounded-full border border-accent-border/80 bg-surface/90 shadow-[var(--shadow-card)] backdrop-blur-sm"
-              >
-                <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
-                  <path
-                    d="M16 2 L18.8 13.2 L30 16 L18.8 18.8 L16 30 L13.2 18.8 L2 16 L13.2 13.2 Z"
-                    fill="var(--accent)"
-                  />
-                  <circle cx="16" cy="16" r="2.2" fill="var(--highlight)" />
-                </svg>
-              </motion.div>
+                      <rect
+                        x="5.5"
+                        y="10.2"
+                        width="13"
+                        height="10"
+                        rx="3"
+                        fill="var(--surface)"
+                        stroke={isUnlocked ? 'var(--accent)' : 'var(--text)'}
+                        strokeOpacity={isUnlocked ? '1' : '0.9'}
+                        strokeWidth="1.45"
+                        className="transition-colors duration-300"
+                      />
+                      <motion.circle
+                        cx="12"
+                        cy="14.4"
+                        r="1.45"
+                        animate={{
+                          fill: isUnlocked ? 'var(--accent)' : 'var(--star)',
+                          scale: isUnlocked ? [1, 1.35, 1.1] : 1,
+                        }}
+                        transition={{ duration: 0.3 }}
+                      />
+                      <path
+                        d="M12 15.8v1.8"
+                        stroke={isUnlocked ? 'var(--accent)' : 'var(--star)'}
+                        strokeWidth="1.45"
+                        strokeLinecap="round"
+                        className="transition-colors duration-300"
+                      />
+                    </svg>
+                  </span>
+                </motion.div>
+              </div>
             </motion.div>
 
             {/* Eyebrow badge */}
@@ -423,35 +287,52 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.08 }}
-              className="mt-5 inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/85 px-3.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-star backdrop-blur-sm"
+              className="-mt-1 inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/85 px-3.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-star backdrop-blur-sm"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-ping" />
-              <span>00 · Entering Orbit</span>
+              <span
+                className={`h-1.5 w-1.5 rounded-full motion-safe:animate-ping ${
+                  isUnlocked ? 'bg-accent' : 'bg-star'
+                }`}
+              />
+              <span>{isUnlocked ? '00 · Unlocked' : '00 · Entering Orbit'}</span>
             </motion.p>
 
-            {/* Glitch-decoded Headline: "Life apart from work" */}
-            <div className="glitch-stage mt-4 items-center" data-glitching={glitching ? 'true' : 'false'}>
-              <h1 className="glitch-core font-display text-[2.15rem] font-bold leading-[1.06] tracking-tight text-ink sm:text-5xl md:text-[3.5rem]">
+            {/* Crisp, readable Headline with subtle micro-glitch offset pulses */}
+            <div className="relative mt-4 flex items-center justify-center px-2">
+              <h1 className="relative z-10 font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl md:text-[3.5rem]">
                 {leadPart}
                 <span className="text-accent">{accentPart}</span>
               </h1>
 
-              {/* Chromatic split glitch layers */}
-              <span
+              {/* Subtle horizontal chromatic ghosts — never obscure readability */}
+              <motion.span
                 aria-hidden="true"
-                className="glitch-slice glitch-slice-accent font-display text-[2.15rem] font-bold leading-[1.06] tracking-tight sm:text-5xl md:text-[3.5rem]"
+                initial={false}
+                animate={
+                  glitching
+                    ? { opacity: [0, 0.38, 0.12, 0.32, 0], x: [0, -3, 2, -1.5, 0] }
+                    : { opacity: 0, x: 0 }
+                }
+                transition={{ duration: 0.32, ease: 'easeInOut' }}
+                className="pointer-events-none absolute inset-0 font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-star select-none sm:text-5xl md:text-[3.5rem]"
+                style={{ clipPath: 'inset(18% 0 46% 0)' }}
               >
-                {displayText}
-              </span>
-              <span
+                {TARGET_HEADING}
+              </motion.span>
+              <motion.span
                 aria-hidden="true"
-                className="glitch-slice glitch-slice-star font-display text-[2.15rem] font-bold leading-[1.06] tracking-tight sm:text-5xl md:text-[3.5rem]"
+                initial={false}
+                animate={
+                  glitching
+                    ? { opacity: [0, 0.34, 0.1, 0.28, 0], x: [0, 3, -2, 1.5, 0] }
+                    : { opacity: 0, x: 0 }
+                }
+                transition={{ duration: 0.32, ease: 'easeInOut' }}
+                className="pointer-events-none absolute inset-0 font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-accent select-none sm:text-5xl md:text-[3.5rem]"
+                style={{ clipPath: 'inset(54% 0 14% 0)' }}
               >
-                {displayText}
-              </span>
-
-              {/* Horizontal optical glitch scanbar */}
-              {glitching && <span aria-hidden="true" className="glitch-scanbar" />}
+                {TARGET_HEADING}
+              </motion.span>
             </div>
 
             {/* Rotating micro-status line */}

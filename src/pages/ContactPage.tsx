@@ -1,7 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Check, Clock, Copy, ExternalLink, Mail, Phone, Send, Sparkles } from 'lucide-react';
+import { Check, Clock, Copy, Mail, Phone, Send, Sparkles } from 'lucide-react';
 import { SITE } from '../content/site';
 import { SectionLabel } from '../components/SectionLabel';
 import { ParticleBackground } from '../components/ParticleBackground';
@@ -35,7 +34,7 @@ function formatISTTime(): string {
 }
 
 export function ContactPage() {
-  useDocumentTitle('Contact — Harshit Gaur', 'Get in touch with Harshit Gaur for internships, projects, or collaborations.');
+  useDocumentTitle('Contact — Harshit Gaur', 'Get in touch with Harshit Gaur for collaborative projects, ideas, or conversations.');
 
   const detailsRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
@@ -234,8 +233,8 @@ export function ContactPage() {
             Every way to reach out, build, or collaborate
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-[1.7] text-muted sm:text-[17px]">
-            Hiring for a SWE / AI internship, kicking off a computer vision or full-stack project, or inviting a
-            student speaker? Send a note below — I reply to every message.
+            Working on something interesting, exploring a collaborative project, or just want to say hello? Drop a
+            note below — always happy to connect.
           </p>
         </motion.div>
 
@@ -415,7 +414,7 @@ export function ContactPage() {
                     exit={{ opacity: 0 }}
                     className="mt-5 rounded-xl border border-accent-border bg-accent-soft px-4 py-3 text-sm text-accent"
                   >
-                    Message sent straight to my inbox — thanks for reaching out! I will reply soon.
+                    Message received — thanks for reaching out. Looking forward to reading it.
                   </motion.p>
                 )}
 
@@ -534,57 +533,58 @@ export function ContactPage() {
               </div>
             </motion.div>
 
-            {/* Card 2: Quick Links (tinted bg-bg-alt surface) */}
+            {/* Card 2: Interactive "Good Reasons to Say Hi" topic selector */}
             <motion.div
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="rounded-[24px] border border-line bg-bg-alt p-6 transition-colors duration-200 hover:border-accent-border"
             >
-              <h2 className="font-display text-xl font-bold text-ink">Quick links</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-xl font-bold text-ink">Good reasons to say hi</h2>
+                <span className="font-mono text-[9.5px] uppercase tracking-[0.09em] text-star">Tap to pick</span>
+              </div>
 
-              <ul className="mt-4 space-y-3 text-sm">
-                <li>
-                  <Link
-                    to="/projects"
-                    className="group/ql inline-flex items-center gap-2 font-medium text-ink transition-colors hover:text-accent"
-                  >
-                    <span>Projects &amp; Case Studies</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-accent transition-transform duration-200 group-hover/ql:translate-x-1" />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/resume"
-                    className="group/ql inline-flex items-center gap-2 font-medium text-ink transition-colors hover:text-accent"
-                  >
-                    <span>One-Page Resume PDF</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-accent transition-transform duration-200 group-hover/ql:translate-x-1" />
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href={SITE.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group/ql inline-flex items-center gap-2 font-medium text-ink transition-colors hover:text-accent"
-                  >
-                    <span>GitHub (@{SITE.githubHandle})</span>
-                    <ExternalLink className="h-3.5 w-3.5 text-muted transition-transform duration-200 group-hover/ql:translate-x-0.5 group-hover/ql:-translate-y-0.5 group-hover/ql:text-accent" />
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={SITE.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group/ql inline-flex items-center gap-2 font-medium text-ink transition-colors hover:text-accent"
-                  >
-                    <span>LinkedIn Profile</span>
-                    <ExternalLink className="h-3.5 w-3.5 text-muted transition-transform duration-200 group-hover/ql:translate-x-0.5 group-hover/ql:-translate-y-0.5 group-hover/ql:text-accent" />
-                  </a>
-                </li>
-              </ul>
+              <div className="mt-4 flex flex-col gap-2">
+                {[
+                  { label: 'Collaborative Project', hint: 'Build something together', cat: 'Project Collaboration' },
+                  { label: 'AI / Computer Vision', hint: 'Models, datasets & experiments', cat: 'Computer Vision / AI' },
+                  { label: 'Full-Stack / Web Build', hint: 'Interfaces, APIs & product ideas', cat: 'Full-Stack / Web Build' },
+                  { label: 'Just Saying Hello', hint: 'Questions, notes, or good conversations', cat: 'General Inquiry' },
+                ].map((item) => {
+                  const active = category === item.cat;
+                  return (
+                    <button
+                      key={item.cat}
+                      type="button"
+                      onClick={() => {
+                        setCategory(item.cat);
+                        detailsRef.current?.focus();
+                      }}
+                      className={`group flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-150 ${
+                        active
+                          ? 'border-accent bg-accent-soft/75 text-ink'
+                          : 'border-line bg-surface/75 text-muted hover:border-accent-border hover:text-ink'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink">{item.label}</p>
+                        <p className="truncate text-xs text-muted">{item.hint}</p>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 shrink-0 rounded-full transition-colors ${
+                          active ? 'bg-accent' : 'bg-line-strong group-hover:bg-star'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="mt-4 border-t border-line pt-3.5 font-mono text-[10px] uppercase tracking-[0.07em] text-muted">
+                Based in {SITE.homeRegion} · Open to remote chats
+              </p>
             </motion.div>
           </div>
         </div>

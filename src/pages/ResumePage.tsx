@@ -21,9 +21,7 @@ import {
   Copy,
   Download,
   ExternalLink,
-  FileText,
   GraduationCap,
-  Layers,
   Mail,
   MapPin,
   Phone,
@@ -32,11 +30,10 @@ import {
 } from 'lucide-react';
 import { EXPERIENCE, LEADERSHIP, SITE } from '../content/site';
 import { PROJECTS, type ProjectCategory } from '../content/projects';
-import { SKILL_GROUPS, type SkillItem, type SkillLevel } from '../content/skills';
+import { SKILL_GROUPS, type SkillLevel } from '../content/skills';
 import { SectionLabel } from '../components/SectionLabel';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
-type ViewMode = 'digital' | 'pdf';
 type RoleLens = 'All' | 'AI/ML' | 'Web' | 'Hardware';
 type SkillFilter = 'All' | SkillLevel;
 
@@ -76,8 +73,8 @@ const EDUCATION_ITEMS = [
     school: 'ZHCET, Aligarh Muslim University',
     score: '9.19 CGPA',
     highlight: false,
-    detail: 'Focus on computer vision, geospatial ML research, full-stack systems, and student robotics.',
-    chips: ['Geospatial ML', 'Computer Vision', 'VyomikX & Innoverse'],
+    detail: 'Focus on software engineering, AI systems, full-stack development, and student robotics.',
+    chips: ['Software Engineering', 'AI Systems', 'VyomikX & Innoverse'],
   },
   {
     id: 'diploma',
@@ -253,7 +250,13 @@ function SpotlightCard({
   );
 }
 
-/** Interactive skill group card with live proof preview strip on chip hover */
+const LEVEL_WIDTH: Record<SkillLevel, string> = {
+  Comfortable: '88%',
+  Working: '64%',
+  Learning: '38%',
+};
+
+/** Clean skill group card with slim horizontal line marks (no project links) */
 function InteractiveSkillGroupCard({
   group,
   groupMatch,
@@ -265,8 +268,6 @@ function InteractiveSkillGroupCard({
   levelFilter: SkillFilter;
   delay: number;
 }) {
-  const [hoveredSkill, setHoveredSkill] = useState<SkillItem | null>(null);
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
@@ -274,75 +275,46 @@ function InteractiveSkillGroupCard({
       viewport={{ once: true }}
       transition={{ duration: 0.32, delay }}
       whileHover={groupMatch ? { y: -4 } : undefined}
-      className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-all duration-300 sm:p-4.5 ${
+      className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-all duration-300 sm:p-5 ${
         groupMatch
           ? 'border-line bg-surface-soft/70 hover:border-accent-border hover:bg-surface-soft'
           : 'border-line bg-surface-soft/25 opacity-35'
       }`}
     >
       <div>
-        <div className="mb-3.5 flex items-baseline justify-between gap-2 border-b border-line pb-2.5">
+        <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-line pb-2.5">
           <h3 className="font-display text-sm font-bold text-ink">{group.title}</h3>
           <span className="font-mono text-xs font-semibold text-accent/80">{group.index}</span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <ul className="space-y-3.5">
           {group.items.map((skill) => {
             const levelMatch = levelFilter === 'All' || skill.level === levelFilter;
             return (
-              <motion.div
+              <li
                 key={skill.name}
-                whileHover={levelMatch ? { y: -2, scale: 1.05 } : undefined}
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                onMouseEnter={() => setHoveredSkill(skill)}
-                onFocus={() => setHoveredSkill(skill)}
-                onMouseLeave={() => setHoveredSkill(null)}
-                onBlur={() => setHoveredSkill(null)}
                 className={`transition-opacity duration-200 ${levelMatch ? 'opacity-100' : 'opacity-25'}`}
               >
-                <Link
-                  to={skill.proofTo}
-                  title={`Proof: ${skill.proofLabel}`}
-                  className="group/chip inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11.5px] text-ink transition hover:border-accent-border hover:text-accent sm:py-1"
-                >
-                  <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${LEVEL_DOT[skill.level]}`} />
-                  <span>{skill.name}</span>
-                  <ArrowUpRight className="-ml-0.5 h-3 w-0 overflow-hidden opacity-0 transition-all duration-200 group-hover/chip:w-3 group-hover/chip:opacity-100" />
-                </Link>
-              </motion.div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-medium text-ink">{skill.name}</span>
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-muted">
+                    {skill.level}
+                  </span>
+                </div>
+                <div className="mt-1.5 h-[3px] w-full overflow-hidden rounded-full bg-line">
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, delay: delay + 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ width: LEVEL_WIDTH[skill.level], transformOrigin: 'left' }}
+                    className={`h-full rounded-full ${LEVEL_DOT[skill.level]}`}
+                  />
+                </div>
+              </li>
             );
           })}
-        </div>
-      </div>
-
-      {/* Live proof preview footer updating smoothly when hovering any skill chip */}
-      <div className="mt-4 min-h-[22px] border-t border-line pt-2.5 font-mono text-[9.5px] uppercase tracking-[0.07em]">
-        <AnimatePresence mode="wait" initial={false}>
-          {hoveredSkill ? (
-            <motion.p
-              key={hoveredSkill.name}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.14 }}
-              className="flex items-center justify-between gap-2 text-accent"
-            >
-              <span className="truncate">Proof: {hoveredSkill.proofLabel}</span>
-              <span className="shrink-0 text-muted">{hoveredSkill.level}</span>
-            </motion.p>
-          ) : (
-            <motion.p
-              key="hint"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="text-muted/80"
-            >
-              Hover or tap skill → open proof
-            </motion.p>
-          )}
-        </AnimatePresence>
+        </ul>
       </div>
     </motion.div>
   );
@@ -351,17 +323,13 @@ function InteractiveSkillGroupCard({
 export function ResumePage() {
   useDocumentTitle(
     'Resume — Harshit Gaur',
-    'Interactive digital resume and downloadable one-page PDF for Harshit Gaur.'
+    'Digital resume and downloadable PDF for Harshit Gaur.'
   );
 
-  const [viewMode, setViewMode] = useState<ViewMode>('digital');
   const [lens, setLens] = useState<RoleLens>('All');
   const [skillFilter, setSkillFilter] = useState<SkillFilter>('All');
-  const [expandedExp, setExpandedExp] = useState<Record<string, boolean>>({
-    'OptiExacta Labs LLP': true,
-    'India Space Lab (ISL)': true,
-  });
-  const [activeEduId, setActiveEduId] = useState<string>('diploma');
+  const [expandedExp, setExpandedExp] = useState<Record<string, boolean>>({});
+  const [activeEduId, setActiveEduId] = useState<string>('');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const { scrollYProgress } = useScroll();
@@ -527,9 +495,6 @@ export function ResumePage() {
                 >
                   <Download className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-y-0.5" />
                   <span>Download PDF</span>
-                  <span className="ml-0.5 rounded-full bg-accent-ink/15 px-2 py-0.5 font-mono text-[9.5px] uppercase">
-                    1-Page
-                  </span>
                 </motion.a>
 
                 <motion.a
@@ -675,184 +640,56 @@ export function ResumePage() {
         </motion.div>
 
         {/* ================================================================
-            STICKY INTERACTIVE COMMAND RIBBON (sleek horizontal scroll on mobile)
+            STICKY INTERACTIVE COMMAND RIBBON (digital resume only)
            ================================================================ */}
         <div
           className="sticky top-[66px] z-30 mb-6 flex flex-col gap-2 rounded-[20px] border border-line-strong bg-surface/90 p-2 backdrop-blur-xl sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:rounded-full sm:px-3 md:top-[78px]"
           style={{ boxShadow: 'var(--shadow-card)' }}
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex w-fit items-center rounded-full border border-line bg-surface-soft p-1">
-              {([
-                { id: 'digital', label: 'Interactive CV', icon: Layers },
-                { id: 'pdf', label: 'PDF Sheet', icon: FileText },
-              ] as const).map(({ id, label, icon: Icon }) => {
-                const active = viewMode === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setViewMode(id)}
-                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-medium transition-colors sm:px-3.5 sm:text-xs ${
-                      active ? 'text-accent-ink' : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="resume-view-pill"
-                        transition={SPRING_SOFT}
-                        className="absolute inset-0 rounded-full bg-accent"
-                      />
-                    )}
-                    <Icon className="relative z-10 h-3.5 w-3.5" />
-                    <span className="relative z-10 whitespace-nowrap">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="hidden items-center gap-1 xl:flex">
+            {QUICK_SECTIONS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => scrollToSection(s.id)}
+                className="rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted transition-colors hover:bg-surface-soft hover:text-ink"
+              >
+                {s.label}
+              </button>
+            ))}
           </div>
 
-          {viewMode === 'digital' && (
-            <>
-              <div className="hidden items-center gap-1 xl:flex">
-                {QUICK_SECTIONS.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => scrollToSection(s.id)}
-                    className="rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted transition-colors hover:bg-surface-soft hover:text-ink"
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
-                <span className="mr-0.5 inline-flex shrink-0 items-center gap-1 pl-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                  <Sparkles className="h-3 w-3 text-accent" />
-                  <span>Lens</span>
-                </span>
-                {LENS_OPTIONS.map((opt) => {
-                  const active = lens === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setLens(opt.id)}
-                      className={`relative shrink-0 rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors sm:py-1 ${
-                        active ? 'text-accent' : 'text-muted hover:text-ink'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="resume-lens-pill"
-                          transition={SPRING_SOFT}
-                          className="absolute inset-0 rounded-full border border-accent-border bg-accent-soft"
-                        />
-                      )}
-                      <span className="relative z-10 whitespace-nowrap">{opt.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+            <span className="mr-0.5 inline-flex shrink-0 items-center gap-1 pl-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <Sparkles className="h-3 w-3 text-accent" />
+              <span>Lens</span>
+            </span>
+            {LENS_OPTIONS.map((opt) => {
+              const active = lens === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setLens(opt.id)}
+                  className={`relative shrink-0 rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors sm:py-1 ${
+                    active ? 'text-accent' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="resume-lens-pill"
+                      transition={SPRING_SOFT}
+                      className="absolute inset-0 rounded-full border border-accent-border bg-accent-soft"
+                    />
+                  )}
+                  <span className="relative z-10 whitespace-nowrap">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <AnimatePresence mode="wait">
-          {viewMode === 'pdf' ? (
-            <motion.div
-              key="pdf-view"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -14 }}
-              transition={{ duration: 0.28 }}
-            >
-              <div
-                className="hidden overflow-hidden rounded-[26px] border border-line-strong bg-surface md:block"
-                style={{ boxShadow: 'var(--shadow-card)' }}
-              >
-                <div className="flex items-center justify-between border-b border-line bg-surface-soft px-5 py-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-accent-border bg-accent-soft text-accent">
-                      <FileText className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="font-mono text-xs font-medium text-ink">{SITE.resumeFileName}</p>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
-                        Formatted One-Page Resume
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <a
-                      href={SITE.resumePath}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 py-1.5 font-mono text-[10.5px] text-ink transition hover:border-accent-border hover:text-accent"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>New Tab</span>
-                    </a>
-                    <a
-                      href={SITE.resumePath}
-                      download={SITE.resumeFileName}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 font-mono text-[10.5px] font-semibold text-accent-ink transition hover:bg-accent-hover"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      <span>Download</span>
-                    </a>
-                  </div>
-                </div>
-                <object
-                  data={`${SITE.resumePath}#view=FitH`}
-                  type="application/pdf"
-                  aria-label="Harshit Gaur Resume PDF Viewer"
-                  className="h-[880px] w-full"
-                >
-                  <iframe
-                    src={`${SITE.resumePath}#view=FitH`}
-                    title="Harshit Gaur Resume PDF"
-                    className="h-[880px] w-full"
-                  />
-                </object>
-              </div>
-              <p className="mt-3 hidden font-mono text-[11px] text-muted md:block">
-                Tip: inside Chrome/Edge&apos;s built-in PDF viewer, use Ctrl+Click or middle-click on links inside the
-                resume (or use Interactive CV view) to keep this tab intact.
-              </p>
-
-              <div
-                className="rounded-[22px] border border-line-strong bg-surface p-5 md:hidden"
-                style={{ boxShadow: 'var(--shadow-card)' }}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent">
-                    <FileText className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <h2 className="font-display text-lg font-semibold text-ink">{SITE.name}</h2>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
-                      One-Page PDF · AMU CSE
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-4 text-sm text-muted">
-                  Tap <strong className="text-ink">Download PDF</strong> or <strong className="text-ink">Open PDF</strong>{' '}
-                  above for the formatted document, or switch back to{' '}
-                  <strong className="text-ink">Interactive CV</strong>.
-                </p>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="digital-view"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -14 }}
-              transition={{ duration: 0.28 }}
-              className="space-y-5 sm:space-y-6"
-            >
+        <div className="space-y-5 sm:space-y-6">
               {/* EXPERIENCE & EDUCATION (Interactive Timelines) */}
               <div className="grid items-start gap-5 sm:gap-6 lg:grid-cols-12">
                 <SpotlightCard id="resume-experience" className="p-5 sm:p-8 lg:col-span-7" delay={0.04}>
@@ -1117,9 +954,9 @@ export function ResumePage() {
                     </span>
                     <div>
                       <h2 className="font-display text-lg font-bold leading-tight text-ink sm:text-xl">
-                        Proof-Linked Skills
+                        Skills
                       </h2>
-                      <p className="text-xs text-muted">Filter by comfort level or hover any skill to preview its proof</p>
+                      <p className="text-xs text-muted">Filter by comfort level</p>
                     </div>
                   </div>
 
@@ -1354,10 +1191,10 @@ export function ResumePage() {
                       Let&apos;s build together
                     </p>
                     <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                      Want the one-page summary or a quick chat?
+                      Want a copy or a quick chat?
                     </h2>
                     <p className="mt-2 max-w-xl text-sm text-muted">
-                      {SITE.replyTime} Grab the PDF or reach out directly about internships, research, or product builds.
+                      {SITE.replyTime} Grab the PDF or reach out directly to collaborate on something interesting.
                     </p>
                   </div>
 
@@ -1384,9 +1221,7 @@ export function ResumePage() {
                   </div>
                 </div>
               </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </div>
     </div>
   );
