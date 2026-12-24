@@ -164,7 +164,7 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
               initial={{ opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex w-[260px] items-center justify-center sm:w-[320px] md:w-[350px]"
+              className="relative flex w-[225px] items-center justify-center sm:w-[320px] md:w-[350px]"
             >
               <Interactive3DOrb ambientOnly className="w-full" />
 
@@ -299,7 +299,7 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
 
             {/* Crisp, readable Headline with subtle micro-glitch offset pulses */}
             <div className="relative mt-4 flex items-center justify-center px-2">
-              <h1 className="relative z-10 font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl md:text-[3.5rem]">
+              <h1 className="relative z-10 font-display text-[1.9rem] font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl md:text-[3.5rem]">
                 {leadPart}
                 <span className="text-accent">{accentPart}</span>
               </h1>

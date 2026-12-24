@@ -1047,7 +1047,7 @@ export function InteractiveEarthGlobe() {
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={() => focusPlace(pl)}
-                className={`group inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors ${
+                className={`group inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left transition-colors sm:gap-2 sm:px-3 sm:py-2 ${
                   active
                     ? 'border-accent bg-accent-soft text-ink shadow-[0_6px_18px_-10px_var(--accent-border)]'
                     : 'border-line bg-surface/75 text-muted hover:border-accent-border hover:text-ink'
@@ -1060,7 +1060,7 @@ export function InteractiveEarthGlobe() {
                 >
                   {pl.index}
                 </span>
-                <span className="font-display text-[13.5px] font-semibold tracking-tight whitespace-nowrap">
+                <span className="font-display text-[12.5px] font-semibold tracking-tight whitespace-nowrap sm:text-[13.5px]">
                   {pl.name}
                 </span>
                 <MapPin
@@ -1076,7 +1076,7 @@ export function InteractiveEarthGlobe() {
         {/* Selected Destination Boarding-Pass Detail Card */}
         <div
           style={{ boxShadow: 'var(--shadow-card)' }}
-          className="relative overflow-hidden rounded-2xl border border-line-strong bg-surface/90 p-5 backdrop-blur-md"
+          className="relative overflow-hidden rounded-2xl border border-line-strong bg-surface/90 p-4 backdrop-blur-md sm:p-5"
         >
           {/* Subtle top route accent hairline */}
           <span

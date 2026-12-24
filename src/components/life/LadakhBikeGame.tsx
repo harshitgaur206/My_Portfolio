@@ -2540,7 +2540,7 @@ export function LadakhBikeGame() {
           onPointerLeave={() => actionRef.current.jumpUp()}
           onPointerCancel={() => actionRef.current.jumpUp()}
           disabled={paused || phase !== 'playing'}
-          className="inline-flex min-h-[42px] min-w-[132px] select-none items-center justify-center gap-2 rounded-full border border-accent-border bg-accent-soft px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-accent transition hover:bg-accent hover:text-accent-ink active:scale-95 disabled:opacity-45"
+          className="inline-flex min-h-[48px] flex-1 max-w-[210px] select-none items-center justify-center gap-2 rounded-full border border-accent-border bg-accent-soft px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-accent transition hover:bg-accent hover:text-accent-ink active:scale-95 disabled:opacity-45 sm:min-h-[42px] sm:min-w-[132px] sm:flex-initial"
         >
           <ArrowUp className="h-4 w-4" />
           <span>Jump</span>
@@ -2550,7 +2550,7 @@ export function LadakhBikeGame() {
           type="button"
           onClick={() => setPaused((p) => !p)}
           disabled={phase !== 'playing'}
-          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition hover:border-accent hover:text-accent active:scale-95 disabled:opacity-45"
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition hover:border-accent hover:text-accent active:scale-95 disabled:opacity-45 sm:min-h-[42px]"
         >
           {paused ? <Play className="h-3.5 w-3.5 text-accent" /> : <Pause className="h-3.5 w-3.5" />}
           <span>{paused ? 'Resume' : 'Pause'}</span>
@@ -2563,7 +2563,7 @@ export function LadakhBikeGame() {
             actionRef.current.start();
           }}
           aria-label="Restart ride"
-          className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border border-line-strong bg-surface text-muted transition hover:border-accent hover:text-accent active:scale-95"
+          className="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full border border-line-strong bg-surface text-muted transition hover:border-accent hover:text-accent active:scale-95 sm:h-[42px] sm:w-[42px]"
         >
           <RotateCcw className="h-4 w-4" />
         </button>

@@ -418,7 +418,7 @@ export function LifePage() {
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden border-t border-line"
               >
-                <div className="p-5 sm:p-7">
+                <div className="p-4 sm:p-7">
                   {/* Lens filter bar */}
                   <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div className="inline-flex w-fit items-center gap-1 rounded-full border border-line bg-surface-soft p-1">
@@ -737,7 +737,7 @@ export function LifePage() {
                     {/* Right 8 cols: Framed letterpress poetry sheet */}
                     <div
                       style={{ boxShadow: 'var(--shadow-card)' }}
-                      className="relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-2xl border border-accent-border/45 bg-surface/92 p-6 backdrop-blur-sm sm:p-9 lg:col-span-8"
+                      className="relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl border border-accent-border/45 bg-surface/92 p-5 backdrop-blur-sm sm:min-h-[340px] sm:p-9 lg:col-span-8"
                     >
                       {/* Delicate corner bookplate brackets */}
                       <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-3.5 w-3.5 border-t border-l border-accent/55" />
@@ -771,7 +771,7 @@ export function LifePage() {
                             </h3>
                           </div>
 
-                          <div className="mt-7 space-y-6 border-l-2 border-accent-border/70 pl-5 font-serif text-[16.5px] italic leading-[1.9] text-ink/90 sm:pl-7 sm:text-[18px]">
+                          <div className="mt-6 space-y-5 border-l-2 border-accent-border/70 pl-4 font-serif text-[15px] italic leading-[1.82] text-ink/90 sm:mt-7 sm:space-y-6 sm:pl-7 sm:text-[18px] sm:leading-[1.9]">
                             {activePoem.stanzas.map((stanza, sIdx) => (
                               <div key={sIdx}>
                                 <p>
@@ -926,7 +926,7 @@ export function LifePage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-16 max-w-2xl border-t border-line pt-12 text-center"
+            className="mx-auto mt-12 max-w-2xl border-t border-line pt-9 text-center sm:mt-16 sm:pt-12"
           >
             <span
               aria-hidden="true"
@@ -934,7 +934,7 @@ export function LifePage() {
             >
               &ldquo;
             </span>
-            <p className="mt-2 font-serif text-lg italic leading-[1.85] text-ink/90 sm:text-[21px]">
+            <p className="mt-2 font-serif text-[16.5px] italic leading-[1.8] text-ink/90 sm:text-[21px] sm:leading-[1.85]">
               In the end, we are just a handful of quiet moments strung together — the skies we paused to look at,
               the songs that held us, the people we loved, and the courage to stay soft in a loud world.
             </p>

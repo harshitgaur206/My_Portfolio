@@ -210,20 +210,20 @@ export function HomePage() {
                 practical AI, and physical prototypes — keeping design quiet and engineering dependable.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <Link
                   to="/about"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-ink px-5 py-2 text-sm font-semibold text-bg transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-ink"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-ink px-5 py-2 text-sm font-semibold text-bg transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-ink sm:flex-initial"
                 >
                   <span>Read my story</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/life"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-line-strong bg-surface/75 px-5 py-2 text-sm font-medium text-ink transition-colors hover:border-star-border hover:text-star"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface/75 px-5 py-2 text-sm font-medium text-ink transition-colors hover:border-star-border hover:text-star sm:flex-initial"
                 >
                   <Compass className="h-4 w-4" />
-                  <span>Life apart from work</span>
+                  <span>Life</span>
                 </Link>
               </div>
             </Reveal>
@@ -268,31 +268,31 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Minimal hairline snapshot row */}
+          {/* Minimal hairline snapshot row — 3 crisp columns even on mobile */}
           <Reveal delay={0.12}>
-            <div className="mt-14 grid gap-6 border-t border-line pt-10 sm:grid-cols-3">
+            <div className="mt-10 grid grid-cols-3 gap-3 border-t border-line pt-8 text-center sm:mt-14 sm:gap-6 sm:pt-10 sm:text-left">
               <div>
-                <p className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                <p className="font-display text-2xl font-bold tracking-tight text-ink sm:text-4xl">
                   <AnimatedCounter value={PROJECTS.length} pad={0} />
                 </p>
-                <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">
-                  Projects shared
+                <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-star sm:text-[10.5px] sm:tracking-[0.09em]">
+                  Projects
                 </p>
               </div>
               <div>
-                <p className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                <p className="font-display text-2xl font-bold tracking-tight text-ink sm:text-4xl">
                   <AnimatedCounter value={100} pad={0} suffix="+" />
                 </p>
-                <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.09em] text-accent">
-                  Students mentored
+                <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-accent sm:text-[10.5px] sm:tracking-[0.09em]">
+                  Mentored
                 </p>
               </div>
               <div>
-                <p className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                <p className="font-display text-2xl font-bold tracking-tight text-ink sm:text-4xl">
                   9.97
                 </p>
-                <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.09em] text-star">
-                  Diploma CGPA · AMU
+                <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-star sm:text-[10.5px] sm:tracking-[0.09em]">
+                  Diploma CGPA
                 </p>
               </div>
             </div>
@@ -380,7 +380,7 @@ export function HomePage() {
                       key={step.title}
                       type="button"
                       onClick={() => setActiveStep(idx)}
-                      className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 ${
+                      className={`group relative overflow-hidden rounded-2xl border p-3.5 text-left transition-all duration-200 sm:p-4 ${
                         active
                           ? 'border-accent bg-surface shadow-[var(--shadow-card)]'
                           : 'border-line bg-surface/55 hover:border-line-strong hover:bg-surface/85'
@@ -399,10 +399,10 @@ export function HomePage() {
                       >
                         {step.num}
                       </span>
-                      <p className="mt-1.5 font-display text-base font-bold text-ink sm:text-lg">
+                      <p className="mt-1 font-display text-[15px] font-bold text-ink sm:mt-1.5 sm:text-lg">
                         {step.title}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-muted">{step.tagline}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-muted sm:text-xs">{step.tagline}</p>
                     </button>
                   );
                 })}
@@ -411,7 +411,7 @@ export function HomePage() {
               {/* Active Principle Spotlight Panel */}
               <div
                 style={{ boxShadow: 'var(--shadow-card)' }}
-                className="relative mt-5 overflow-hidden rounded-[24px] border border-line-strong bg-surface p-6 sm:p-8"
+                className="relative mt-4 overflow-hidden rounded-[22px] border border-line-strong bg-surface p-5 sm:mt-5 sm:rounded-[24px] sm:p-8"
               >
                 {/* Thin live progress track */}
                 <div className="mb-6 h-[2px] w-full overflow-hidden rounded-full bg-line">
@@ -450,7 +450,7 @@ export function HomePage() {
                       <button
                         type="button"
                         onClick={() => setActiveStep((prev) => (prev + 1) % PRINCIPLES.length)}
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent transition hover:bg-accent hover:text-accent-ink"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-accent-border bg-accent-soft px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent transition hover:bg-accent hover:text-accent-ink sm:w-auto"
                       >
                         <span>{activeStep === PRINCIPLES.length - 1 ? 'Start over' : 'Next step'}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -477,7 +477,7 @@ export function HomePage() {
               <Link
                 to="/projects"
                 style={{ boxShadow: 'var(--shadow-card)' }}
-                className="group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-[28px] border border-line-strong bg-surface p-7 transition-all duration-300 hover:-translate-y-1 hover:border-accent-border sm:p-9"
+                className="group relative flex h-full min-h-[200px] flex-col justify-between overflow-hidden rounded-[24px] border border-line-strong bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent-border sm:min-h-[250px] sm:rounded-[28px] sm:p-9"
               >
                 <div aria-hidden="true" className="blueprint-grid pointer-events-none absolute inset-0 opacity-45" />
                 <span
@@ -535,7 +535,7 @@ export function HomePage() {
               <Link
                 to="/life"
                 style={{ boxShadow: 'var(--shadow-card)' }}
-                className="group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-[28px] border border-line-strong bg-surface p-7 transition-all duration-300 hover:-translate-y-1 hover:border-star-border sm:p-9"
+                className="group relative flex h-full min-h-[200px] flex-col justify-between overflow-hidden rounded-[24px] border border-line-strong bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:border-star-border sm:min-h-[250px] sm:rounded-[28px] sm:p-9"
               >
                 <span
                   aria-hidden="true"
@@ -547,7 +547,7 @@ export function HomePage() {
                 <svg
                   viewBox="0 0 140 140"
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-4 -right-6 h-36 w-36 opacity-55 transition-transform duration-700 group-hover:rotate-12 group-hover:opacity-90"
+                  className="pointer-events-none absolute -top-3 -right-4 h-24 w-24 opacity-50 transition-transform duration-700 group-hover:rotate-12 group-hover:opacity-90 sm:-top-4 sm:-right-6 sm:h-36 sm:w-36 sm:opacity-55"
                 >
                   <ellipse
                     cx="70"

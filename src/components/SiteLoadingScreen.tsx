@@ -146,7 +146,7 @@ export function SiteLoadingScreen() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.18 }}
-              className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted sm:text-xs"
+              className="mt-2 max-w-[290px] font-mono text-[10px] uppercase leading-relaxed tracking-[0.11em] text-muted sm:max-w-none sm:text-xs sm:tracking-[0.12em]"
             >
               {SITE.positioning}
             </motion.p>
