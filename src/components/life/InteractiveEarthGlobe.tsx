@@ -545,7 +545,7 @@ export function InteractiveEarthGlobe() {
     };
 
     triggerRippleRef.current = (latDeg: number, lonDeg: number) => {
-      const r = Math.min(w, h) * 0.41;
+      const r = Math.min(w, h) * (w < 640 ? 0.33 : 0.38);
       const cx = w * 0.5;
       const cy = h * 0.5;
       const [vx, vy, vz] = latLonToUnitVec(latDeg, lonDeg);
@@ -685,7 +685,7 @@ export function InteractiveEarthGlobe() {
       ctx.clearRect(0, 0, w, h);
       const cx = w * 0.5;
       const cy = h * 0.5;
-      const r = Math.min(w, h) * 0.41;
+      const r = Math.min(w, h) * (w < 640 ? 0.33 : 0.38);
       const repR = Math.max(76, r * 0.38);
 
       const cosLon = Math.cos(viewLon);
@@ -937,7 +937,7 @@ export function InteractiveEarthGlobe() {
       <div className="relative lg:col-span-7">
         <div
           ref={stageRef}
-          className="relative mx-auto aspect-square max-h-[340px] w-full cursor-grab active:cursor-grabbing sm:max-h-[460px] lg:max-h-[540px]"
+          className="relative mx-auto aspect-square max-h-[370px] w-full cursor-grab active:cursor-grabbing sm:max-h-[460px] lg:max-h-[540px]"
         >
           <canvas
             ref={canvasRef}

@@ -260,12 +260,12 @@ void main() {
         alpha = 0.26 + szSeed * 0.36;
         vColorMix = colSeed > 0.7 ? 0.42 : 0.08;
       } else {
-        // Dark mode: crisp small & medium background stars (scaled down cleanly on mobile!)
-        if (isMobile > 0.5 && lightPick > 0.55) cullLight = 1.0;
-        baseSize = (1.6 + szSeed * 2.4) * mix(1.0, 0.72, isMobile);
-        if (szSeed > 0.78) baseSize += 1.2 * mix(1.0, 0.72, isMobile);
-        if (szSeed > 0.93) baseSize += 1.0 * mix(1.0, 0.72, isMobile);
-        alpha = (0.62 + szSeed * 0.34) * mix(1.0, 0.78, isMobile);
+        // Dark mode: crisp small & medium background stars (balanced for mobile!)
+        if (isMobile > 0.5 && lightPick > 0.78) cullLight = 1.0;
+        baseSize = (1.6 + szSeed * 2.4) * mix(1.0, 0.85, isMobile);
+        if (szSeed > 0.78) baseSize += 1.2 * mix(1.0, 0.85, isMobile);
+        if (szSeed > 0.93) baseSize += 1.0 * mix(1.0, 0.85, isMobile);
+        alpha = (0.62 + szSeed * 0.34) * mix(1.0, 0.88, isMobile);
         vColorMix = 0.12 + colSeed * 0.72;
       }
     } else if (armIdx < 18.0) {
@@ -288,7 +288,7 @@ void main() {
         alpha = 0.42 + (1.0 - corePos) * 0.44;
         vColorMix = clamp(corePos * 0.28, 0.0, 0.28);
       } else {
-        if (isMobile > 0.5 && lightPick > 0.3) cullLight = 1.0;
+        if (isMobile > 0.5 && lightPick > 0.62) cullLight = 1.0;
         float coreR = corePos * uCompactR * 0.34;
         float coreA = baseAngle * 6.2831853 + spin - corePos * 1.6;
         vec2 local = vec2(
@@ -296,9 +296,9 @@ void main() {
           sin(coreA) * coreR * tiltY + zOff * uCompactR * 0.055 * (1.0 - corePos * 0.55)
         );
         homePos = uCenter + vec2(local.x * cosP - local.y * sinP, local.x * sinP + local.y * cosP);
-        baseSize = (2.3 + (1.0 - corePos) * 1.4 + szSeed * 2.2) * mix(1.0, 0.58, isMobile);
-        if (szSeed > 0.94) baseSize += 2.6 * mix(1.0, 0.58, isMobile);
-        alpha = (0.24 + (1.0 - corePos) * 0.34) * mix(1.0, 0.42, isMobile);
+        baseSize = (2.3 + (1.0 - corePos) * 1.4 + szSeed * 2.2) * mix(1.0, 0.78, isMobile);
+        if (szSeed > 0.94) baseSize += 2.6 * mix(1.0, 0.78, isMobile);
+        alpha = (0.24 + (1.0 - corePos) * 0.34) * mix(1.0, 0.68, isMobile);
         vColorMix = clamp(corePos * 0.22, 0.0, 0.22);
       }
     } else {
@@ -339,12 +339,12 @@ void main() {
         alpha = (0.38 + spineBoost * 0.42) * (isBright > 0.5 ? 1.0 : 0.84) * smoothstep(0.96, 0.62, rArm);
         vColorMix = clamp(0.18 + rArm * 0.82 + (1.0 - spineBoost) * 0.08, 0.0, 1.0);
       } else {
-        if (isMobile > 0.5 && lightPick > 0.34) cullLight = 1.0;
+        if (isMobile > 0.5 && lightPick > 0.70) cullLight = 1.0;
         float radialGrow = mix(2.4, 5.4, pow(rArm, 1.05));
-        baseSize = (radialGrow + szSeed * (2.4 + rArm * 3.6)) * mix(1.0, 0.56, isMobile);
-        if (szSeed > 0.91) baseSize += 4.6 * mix(1.0, 0.56, isMobile);
-        if (szSeed > 0.97) baseSize += 3.6 * mix(1.0, 0.56, isMobile);
-        alpha = (0.34 + spineBoost * 0.4) * mix(1.0, 0.48, isMobile) * (isBright > 0.5 ? 1.0 : 0.85) * smoothstep(0.96, 0.62, rArm);
+        baseSize = (radialGrow + szSeed * (2.4 + rArm * 3.6)) * mix(1.0, 0.76, isMobile);
+        if (szSeed > 0.91) baseSize += 4.6 * mix(1.0, 0.76, isMobile);
+        if (szSeed > 0.97) baseSize += 3.6 * mix(1.0, 0.76, isMobile);
+        alpha = (0.34 + spineBoost * 0.4) * mix(1.0, 0.72, isMobile) * (isBright > 0.5 ? 1.0 : 0.85) * smoothstep(0.96, 0.62, rArm);
         vColorMix = clamp(0.18 + rArm * 0.8 + (1.0 - spineBoost) * 0.1, 0.0, 1.0);
       }
     }
@@ -424,8 +424,8 @@ void main() {
   float tw = 0.62 + 0.38 * sin(uTime * (1.2 + szSeed * 2.8) + baseAngle * 31.4);
   alpha *= tw * mix(1.0, 0.82, uScatter) * (uIsLight > 0.5 ? 0.86 : 0.92);
 
-  // Light mode feathered text protection zone: keep left headline & paragraph spotless on cream paper
-  if (uIsLight > 0.5 && pos.y > uRes.y * 0.18 && pos.y < uRes.y * 0.78) {
+  // Light mode feathered text protection zone (desktop only — on mobile text sits above the scene)
+  if (uIsLight > 0.5 && isMobile < 0.5 && pos.y > uRes.y * 0.18 && pos.y < uRes.y * 0.78) {
     float textFade = smoothstep(0.28, 0.52, pos.x / uRes.x);
     alpha *= mix(0.08, 1.0, textFade);
   }
@@ -913,7 +913,7 @@ export function UniverseLandingStage() {
       const baseCenterX = w >= 960 ? w * 0.77 : w * 0.5;
       const centerX = baseCenterX - scatter * w * 0.22;
       const centerY = w >= 960 ? h * 0.49 : h * 0.69;
-      const compactR = Math.min(w * (w >= 960 ? 0.24 : 0.36), h * (w >= 960 ? 0.35 : 0.27));
+      const compactR = Math.min(w * (w >= 960 ? 0.24 : 0.42), h * (w >= 960 ? 0.35 : 0.29));
 
       const modeNum = st.mode === 'trails' ? 0 : st.mode === 'spiral' ? 1 : st.mode === 'solar' ? 2 : 3;
       const liveStretch = st.spiralAuto
