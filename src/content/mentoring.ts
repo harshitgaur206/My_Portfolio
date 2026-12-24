@@ -50,8 +50,8 @@ export const MENTORING_PHOTOS: MentoringPhoto[] = [
     title: 'Live Robotics Demonstration',
     caption: 'Showcasing the robotic arm & F450 quadcopter during VyomikX school outreach visits.',
     meta: 'VyomikX · School Outreach',
-    src: '',
-    alt: 'Harshit demonstrating robotics builds to school students during a VyomikX outreach session',
+    src: '/images/mentoring/demo.jpg',
+    alt: 'Harshit explaining VyomikX at the whiteboard with robotic arm and drone rigs on the desk',
   },
   {
     id: 'hands-on-session',
@@ -59,8 +59,8 @@ export const MENTORING_PHOTOS: MentoringPhoto[] = [
     title: 'Hands-On Circuit Mentoring',
     caption: 'Guiding students through breadboards, sensors, and real-time troubleshooting at the desk.',
     meta: 'VyomikX · Interactive Workshop',
-    src: '',
-    alt: 'Students working hands-on with electronics and sensors guided by Harshit',
+    src: '/images/mentoring/hands-on.jpg',
+    alt: 'Hands-on electronics bench with Arduino, breadboards, multimeter, and students assembling a rover',
   },
   {
     id: 'build-session',
@@ -68,7 +68,7 @@ export const MENTORING_PHOTOS: MentoringPhoto[] = [
     title: 'Outreach Group & Q&A',
     caption: 'Wrapping up sessions with open Q&A and mentoring 100+ school students across visits.',
     meta: '100+ Students Mentored · AMU',
-    src: '',
-    alt: 'Group snapshot with school students after a VyomikX robotics mentoring session',
+    src: '/images/mentoring/outreach.jpg',
+    alt: 'Harshit speaking on microphone to school students outdoors during a VyomikX robotics outreach visit',
   },
 ];

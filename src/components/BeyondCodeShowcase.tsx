@@ -83,7 +83,7 @@ export function BeyondCodeShowcase() {
                         <img
                           src={activePhoto.src}
                           alt={activePhoto.alt}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover/photo:scale-[1.03]"
+                          className="h-full w-full object-cover object-[50%_32%] transition-transform duration-500 group-hover/photo:scale-[1.03]"
                         />
                         <div
                           aria-hidden="true"
@@ -162,7 +162,7 @@ export function BeyondCodeShowcase() {
                           <img
                             src={photo.src}
                             alt=""
-                            className={`h-full w-full object-cover transition-opacity ${
+                            className={`h-full w-full object-cover object-[50%_32%] transition-opacity ${
                               selected ? 'opacity-100' : 'opacity-65 group-hover:opacity-95'
                             }`}
                           />
@@ -262,47 +262,87 @@ export function BeyondCodeShowcase() {
       {/* Secondary Row: Compact Breadboards & Campus Stage Hosting cards */}
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         <Reveal delay={0.08}>
-          <article className="flex h-full items-center justify-between gap-5 rounded-2xl border border-line bg-surface p-5 transition-colors duration-200 hover:border-accent-border sm:p-6">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2.5">
-                <Cpu className="h-4 w-4 shrink-0 text-accent" />
-                <h3 className="font-display text-lg font-semibold text-ink">
-                  Breadboards &amp; Soldering
-                </h3>
+          <article className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-border bg-accent-soft text-accent">
+                    <Cpu className="h-4 w-4" />
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-ink">
+                    Breadboards &amp; Soldering
+                  </h3>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                  From jumper-wire chaos to calm, steady circuits — I learn fastest when real hardware talks back on the workbench.
+                </p>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                I learn control loops fastest when a real motor oscillates on the workbench.
-              </p>
-              <button
-                type="button"
-                onClick={() => setTuned((prev) => !prev)}
-                className="mt-3 rounded-full border border-line-strong bg-surface-soft px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-ink transition-colors hover:border-accent-border hover:text-accent"
+              <span
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.09em] ${
+                  tuned
+                    ? 'border-accent-border bg-accent-soft text-accent'
+                    : 'border-star-border bg-star-soft text-star'
+                }`}
               >
-                {tuned ? 'Tuned PID' : 'Raw Oscillating'}
-              </button>
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    tuned ? 'bg-accent' : 'bg-star motion-safe:animate-ping'
+                  }`}
+                />
+                <span>{tuned ? 'Locked' : 'Noise'}</span>
+              </span>
             </div>
 
-            <div className="hidden w-32 shrink-0 rounded-xl border border-line bg-surface-soft p-2.5 sm:block">
-              <svg viewBox="0 0 120 44" className="h-10 w-full overflow-visible" aria-hidden="true">
-                <line x1="0" y1="22" x2="120" y2="22" stroke="var(--border)" strokeDasharray="3 4" />
+            {/* Interactive Mini Oscilloscope (visible on mobile & desktop!) */}
+            <div className="rounded-xl border border-line bg-surface-soft/90 p-3">
+              <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
+                <span>Workbench Scope · Ch1</span>
+                <button
+                  type="button"
+                  onClick={() => setTuned((prev) => !prev)}
+                  className="rounded-full border border-line-strong bg-surface px-2.5 py-0.5 text-[9px] font-semibold text-ink transition hover:border-accent hover:text-accent"
+                >
+                  {tuned ? 'Show Raw Signal' : 'Apply PID Tune'}
+                </button>
+              </div>
+              <svg viewBox="0 0 240 52" className="h-12 w-full overflow-visible" aria-hidden="true">
+                {/* Scope grid lines */}
+                {[13, 26, 39].map((y) => (
+                  <line key={y} x1="0" y1={y} x2="240" y2={y} stroke="var(--border)" strokeWidth="0.8" strokeDasharray="3 5" />
+                ))}
+                {[60, 120, 180].map((x) => (
+                  <line key={x} x1={x} y1="0" x2={x} y2="52" stroke="var(--border)" strokeWidth="0.6" strokeDasharray="2 6" />
+                ))}
+                {/* Target setpoint line */}
+                <line x1="0" y1="26" x2="240" y2="26" stroke="var(--border-strong)" strokeWidth="1" strokeDasharray="6 4" />
+                {/* Animated glowing PID / raw oscillating waveform */}
                 <motion.path
-                  d={
-                    tuned
-                      ? 'M 0 38 C 14 38, 18 11, 32 18 C 42 23, 52 20, 70 22 L 120 22'
-                      : 'M 0 38 Q 10 3, 20 38 T 40 38 T 60 34 T 80 12 T 100 30 T 120 18'
-                  }
                   fill="none"
                   stroke={tuned ? 'var(--accent)' : 'var(--star)'}
-                  strokeWidth="2.1"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                   animate={{
                     d: tuned
-                      ? 'M 0 38 C 14 38, 18 11, 32 18 C 42 23, 52 20, 70 22 L 120 22'
-                      : 'M 0 38 Q 10 3, 20 38 T 40 38 T 60 34 T 80 12 T 100 30 T 120 18',
+                      ? 'M 0 46 C 24 46, 32 10, 58 20 C 78 28, 100 24, 136 26 L 240 26'
+                      : 'M 0 44 Q 16 4, 32 44 T 64 42 T 96 10 T 128 40 T 160 12 T 192 38 T 224 14 L 240 28',
                   }}
                 />
+                {/* Soft moving signal scan dot */}
+                <motion.circle
+                  r="3.2"
+                  cy={tuned ? 26 : 24}
+                  fill={tuned ? 'var(--accent)' : 'var(--star)'}
+                  animate={{ cx: [4, 236] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
+                />
               </svg>
+              <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[9px] uppercase tracking-[0.07em] text-muted">
+                <span className="rounded-md border border-line bg-surface px-2 py-0.5">Arduino</span>
+                <span className="rounded-md border border-line bg-surface px-2 py-0.5">ESP32</span>
+                <span className="rounded-md border border-line bg-surface px-2 py-0.5">Multimeter</span>
+                <span className="rounded-md border border-line bg-surface px-2 py-0.5">Relays</span>
+              </div>
             </div>
           </article>
         </Reveal>
