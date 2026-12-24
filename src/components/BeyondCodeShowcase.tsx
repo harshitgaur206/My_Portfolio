@@ -17,12 +17,46 @@ import { MENTORING_PHOTOS, MENTORING_STAGES, MentoringPhoto } from '../content/m
 import { SectionLabel } from './SectionLabel';
 import { Reveal } from './Reveal';
 
-const STAGE_BARS = [0.45, 0.85, 0.62, 0.96, 0.54, 0.78, 0.4];
+const CIRCUIT_MODES = {
+  off: { label: 'Off', status: 'Idle', volts: '0.0V', amps: '0 mA', glow: 'var(--star-soft)' },
+  pulse: { label: 'Pulse', status: 'Running', volts: '3.3V', amps: '12 mA', glow: 'var(--star-soft)' },
+  on: { label: '5V On', status: 'Live', volts: '5.0V', amps: '20 mA', glow: 'var(--accent-soft)' },
+} as const;
+
+type CircuitMode = keyof typeof CIRCUIT_MODES;
+
+const BREADBOARD_PINS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
+
+const STAGE_CUES = {
+  opening: {
+    label: 'Opening',
+    note: 'Setting the energy and pulling the room in.',
+    bars: [0.38, 0.72, 0.55, 0.92, 0.64, 0.85, 0.42, 0.76, 0.5, 0.88, 0.58, 0.44],
+  },
+  keynote: {
+    label: 'Talk',
+    note: 'Turning complex tech into clear, human stories.',
+    bars: [0.5, 0.62, 0.78, 0.7, 0.84, 0.66, 0.74, 0.58, 0.8, 0.68, 0.52, 0.48],
+  },
+  qa: {
+    label: 'Q&A',
+    note: 'Calm pacing, real curiosity, open floor.',
+    bars: [0.28, 0.45, 0.64, 0.38, 0.78, 0.52, 0.34, 0.68, 0.46, 0.3, 0.58, 0.36],
+  },
+} as const;
+
+type StageCue = keyof typeof STAGE_CUES;
 
 export function BeyondCodeShowcase() {
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [lightboxPhoto, setLightboxPhoto] = useState<MentoringPhoto | null>(null);
-  const [tuned, setTuned] = useState(true);
+  const [circuitMode, setCircuitMode] = useState<CircuitMode>('on');
+  const [onAir, setOnAir] = useState(true);
+  const [stageCue, setStageCue] = useState<StageCue>('opening');
+
+  const activeCircuit = CIRCUIT_MODES[circuitMode];
+  const activeCue = STAGE_CUES[stageCue];
+  const powered = circuitMode !== 'off';
 
   const activePhoto = MENTORING_PHOTOS[activePhotoIdx];
   const activeStage =
@@ -259,131 +293,325 @@ export function BeyondCodeShowcase() {
         </article>
       </Reveal>
 
-      {/* Secondary Row: Compact Breadboards & Campus Stage Hosting cards */}
+      {/* Secondary Row: Animated Interactive Workbench & Stage Console Cards */}
       <div className="mt-5 grid gap-5 md:grid-cols-2">
+        {/* Card 1: Breadboards & Soldering — Interactive Mini Circuit Board */}
         <Reveal delay={0.08}>
-          <article className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] sm:p-6">
-            <div className="flex items-start justify-between gap-3">
+          <article className="group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-[var(--shadow-card)] sm:p-6">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full opacity-55 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
+              style={{ background: activeCircuit.glow }}
+            />
+
+            <div className="relative z-10 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-border bg-accent-soft text-accent">
-                    <Cpu className="h-4 w-4" />
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition-transform duration-200 group-hover:rotate-6">
+                    <Cpu className="h-4.5 w-4.5" />
                   </span>
-                  <h3 className="font-display text-lg font-bold text-ink">
-                    Breadboards &amp; Soldering
-                  </h3>
+                  <div>
+                    <h3 className="font-display text-lg font-bold leading-tight text-ink">
+                      Breadboards &amp; Soldering
+                    </h3>
+                    <p className="font-mono text-[9px] uppercase tracking-[0.09em] text-muted">
+                      Interactive Circuit Board
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted">
-                  From jumper-wire chaos to calm, steady circuits — I learn fastest when real hardware talks back on the workbench.
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  From jumper-wire chaos to working prototypes — I learn fastest when real hardware lights up on the desk.
                 </p>
               </div>
+
               <span
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.09em] ${
-                  tuned
+                  powered
                     ? 'border-accent-border bg-accent-soft text-accent'
-                    : 'border-star-border bg-star-soft text-star'
+                    : 'border-line-strong bg-surface-soft text-muted'
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    tuned ? 'bg-accent' : 'bg-star motion-safe:animate-ping'
+                    circuitMode === 'pulse'
+                      ? 'bg-accent motion-safe:animate-ping'
+                      : powered
+                        ? 'bg-accent'
+                        : 'bg-muted/60'
                   }`}
                 />
-                <span>{tuned ? 'Locked' : 'Noise'}</span>
+                <span>{activeCircuit.status}</span>
               </span>
             </div>
 
-            {/* Interactive Mini Oscilloscope (visible on mobile & desktop!) */}
-            <div className="rounded-xl border border-line bg-surface-soft/90 p-3">
-              <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-muted">
-                <span>Workbench Scope · Ch1</span>
-                <button
-                  type="button"
-                  onClick={() => setTuned((prev) => !prev)}
-                  className="rounded-full border border-line-strong bg-surface px-2.5 py-0.5 text-[9px] font-semibold text-ink transition hover:border-accent hover:text-accent"
-                >
-                  {tuned ? 'Show Raw Signal' : 'Apply PID Tune'}
-                </button>
+            {/* Interactive Mini Breadboard + Flowing Current + 3 LEDs */}
+            <div className="relative z-10 rounded-xl border border-line bg-surface-soft/90 p-3.5">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1 rounded-full border border-line bg-surface p-0.5">
+                  {(['off', 'pulse', 'on'] as const).map((m) => {
+                    const active = circuitMode === m;
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setCircuitMode(m)}
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.07em] transition ${
+                          active
+                            ? 'bg-ink font-semibold text-bg'
+                            : 'text-muted hover:text-ink'
+                        }`}
+                      >
+                        {CIRCUIT_MODES[m].label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-2.5 font-mono text-[9px] uppercase tracking-[0.06em] text-muted tabular-nums">
+                  <span><strong className="text-ink">{activeCircuit.volts}</strong></span>
+                  <span><strong className="text-accent">{activeCircuit.amps}</strong></span>
+                </div>
               </div>
-              <svg viewBox="0 0 240 52" className="h-12 w-full overflow-visible" aria-hidden="true">
-                {/* Scope grid lines */}
-                {[13, 26, 39].map((y) => (
-                  <line key={y} x1="0" y1={y} x2="240" y2={y} stroke="var(--border)" strokeWidth="0.8" strokeDasharray="3 5" />
-                ))}
-                {[60, 120, 180].map((x) => (
-                  <line key={x} x1={x} y1="0" x2={x} y2="52" stroke="var(--border)" strokeWidth="0.6" strokeDasharray="2 6" />
-                ))}
-                {/* Target setpoint line */}
-                <line x1="0" y1="26" x2="240" y2="26" stroke="var(--border-strong)" strokeWidth="1" strokeDasharray="6 4" />
-                {/* Animated glowing PID / raw oscillating waveform */}
-                <motion.path
+
+              {/* Mini Breadboard SVG: pins, power rail, resistor, animated jumper wire, glowing LEDs */}
+              <svg viewBox="0 0 240 62" className="h-[60px] w-full overflow-visible" aria-hidden="true">
+                {/* Breadboard base body */}
+                <rect
+                  x="2"
+                  y="3"
+                  width="236"
+                  height="56"
+                  rx="8"
+                  fill="var(--surface)"
+                  stroke="var(--border-strong)"
+                  strokeWidth="1"
+                />
+                {/* Power rail stripe */}
+                <line x1="12" y1="12" x2="228" y2="12" stroke="var(--accent)" strokeOpacity={powered ? 0.55 : 0.22} strokeWidth="1" />
+                <line x1="12" y1="50" x2="228" y2="50" stroke="var(--star)" strokeOpacity={powered ? 0.55 : 0.22} strokeWidth="1" />
+
+                {/* Pin socket rows */}
+                {BREADBOARD_PINS.map((i) => {
+                  const px = 18 + i * 18.5;
+                  return (
+                    <g key={i}>
+                      <circle cx={px} cy="21" r="1.4" fill="var(--border-strong)" />
+                      <circle cx={px} cy="41" r="1.4" fill="var(--border-strong)" />
+                    </g>
+                  );
+                })}
+
+                {/* Main jumper wire trace */}
+                <path
+                  d="M 18 12 L 18 31 L 68 31 M 102 31 L 210 31 L 210 50"
                   fill="none"
-                  stroke={tuned ? 'var(--accent)' : 'var(--star)'}
-                  strokeWidth="2.2"
+                  stroke={powered ? 'var(--accent)' : 'var(--border-strong)'}
+                  strokeWidth="2"
                   strokeLinecap="round"
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  animate={{
-                    d: tuned
-                      ? 'M 0 46 C 24 46, 32 10, 58 20 C 78 28, 100 24, 136 26 L 240 26'
-                      : 'M 0 44 Q 16 4, 32 44 T 64 42 T 96 10 T 128 40 T 160 12 T 192 38 T 224 14 L 240 28',
-                  }}
+                  strokeLinejoin="round"
+                  strokeOpacity={powered ? 0.35 : 0.7}
                 />
-                {/* Soft moving signal scan dot */}
-                <motion.circle
-                  r="3.2"
-                  cy={tuned ? 26 : 24}
-                  fill={tuned ? 'var(--accent)' : 'var(--star)'}
-                  animate={{ cx: [4, 236] }}
-                  transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
-                />
+
+                {/* Animated flowing current dashes */}
+                {powered && (
+                  <motion.path
+                    d="M 18 12 L 18 31 L 68 31 M 102 31 L 210 31 L 210 50"
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeDasharray="6 10"
+                    animate={{ strokeDashoffset: [0, -32] }}
+                    transition={{
+                      duration: circuitMode === 'pulse' ? 0.65 : 1.15,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                  />
+                )}
+
+                {/* Resistor body */}
+                <rect x="68" y="25" width="34" height="12" rx="4" fill="var(--highlight)" fillOpacity="0.88" stroke="var(--border-strong)" strokeWidth="0.8" />
+                <line x1="76" y1="25" x2="76" y2="37" stroke="var(--accent)" strokeWidth="2.2" />
+                <line x1="83" y1="25" x2="83" y2="37" stroke="var(--text)" strokeWidth="2" />
+                <line x1="90" y1="25" x2="90" y2="37" stroke="var(--star)" strokeWidth="2.2" />
+
+                {/* 3 Glowing LEDs (PWR / TX / SIG) */}
+                {[
+                  { x: 132, color: 'var(--accent)', label: 'PWR', delay: 0 },
+                  { x: 162, color: 'var(--star)', label: 'TX', delay: 0.25 },
+                  { x: 192, color: 'var(--highlight)', label: 'IO', delay: 0.5 },
+                ].map((led) => (
+                  <g key={led.label}>
+                    <motion.circle
+                      cx={led.x}
+                      cy="31"
+                      r="10.5"
+                      fill={led.color}
+                      animate={
+                        circuitMode === 'pulse'
+                          ? { opacity: [0.08, 0.36, 0.08], scale: [0.9, 1.18, 0.9] }
+                          : powered
+                            ? { opacity: 0.26, scale: 1 }
+                            : { opacity: 0, scale: 0.85 }
+                      }
+                      style={{ originX: `${led.x}px`, originY: '31px' }}
+                      transition={
+                        circuitMode === 'pulse'
+                          ? { duration: 1.0, delay: led.delay, repeat: Infinity, ease: 'easeInOut' }
+                          : { duration: 0.25 }
+                      }
+                    />
+                    <motion.circle
+                      cx={led.x}
+                      cy="31"
+                      r="5"
+                      fill={powered ? led.color : 'var(--border-strong)'}
+                      stroke="var(--bg)"
+                      strokeWidth="1"
+                      animate={
+                        circuitMode === 'pulse'
+                          ? { opacity: [0.35, 1, 0.35] }
+                          : { opacity: powered ? 1 : 0.45 }
+                      }
+                      transition={
+                        circuitMode === 'pulse'
+                          ? { duration: 1.0, delay: led.delay, repeat: Infinity, ease: 'easeInOut' }
+                          : { duration: 0.2 }
+                      }
+                    />
+                  </g>
+                ))}
               </svg>
-              <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[9px] uppercase tracking-[0.07em] text-muted">
-                <span className="rounded-md border border-line bg-surface px-2 py-0.5">Arduino</span>
-                <span className="rounded-md border border-line bg-surface px-2 py-0.5">ESP32</span>
-                <span className="rounded-md border border-line bg-surface px-2 py-0.5">Multimeter</span>
-                <span className="rounded-md border border-line bg-surface px-2 py-0.5">Relays</span>
+
+              <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[9px] uppercase tracking-[0.07em] text-muted">
+                {['Arduino', 'ESP32', 'Multimeter', 'Relays'].map((tool) => (
+                  <span key={tool} className="rounded-md border border-line bg-surface px-2 py-0.5">
+                    {tool}
+                  </span>
+                ))}
               </div>
             </div>
           </article>
         </Reveal>
 
+        {/* Card 2: Hosting Campus Events — Live Stage Deck */}
         <Reveal delay={0.1}>
-          <article className="flex h-full items-center justify-between gap-5 rounded-2xl border border-line bg-surface p-5 transition-colors duration-200 hover:border-accent-border sm:p-6">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2.5">
-                <Mic className="h-4 w-4 shrink-0 text-accent" />
-                <h3 className="font-display text-lg font-semibold text-ink">
-                  Hosting Campus Events
-                </h3>
+          <article className="group relative flex h-full flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-star-border hover:shadow-[var(--shadow-card)] sm:p-6">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-14 -left-14 h-36 w-36 rounded-full opacity-55 blur-3xl transition-opacity duration-300 group-hover:opacity-100"
+              style={{ background: 'var(--star-soft)' }}
+            />
+
+            <div className="relative z-10 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-star-border bg-star-soft text-star">
+                    {onAir && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-1 rounded-xl border border-star/40 motion-safe:animate-ping"
+                        style={{ animationDuration: '2.6s' }}
+                      />
+                    )}
+                    <Mic className="relative z-10 h-4.5 w-4.5" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-bold leading-tight text-ink">
+                      Hosting Campus Events
+                    </h3>
+                    <p className="font-mono text-[9px] uppercase tracking-[0.09em] text-muted">
+                      Live Stage Console · AMU
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  Translating ideas live on stage with calm pacing, warm energy, and natural crowd Q&amp;A.
+                </p>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                Translating technical ideas live on stage at AMU with clear pacing and calm Q&amp;A.
-              </p>
-              <p className="mt-3 font-mono text-[9.5px] uppercase tracking-[0.08em] text-star">
-                Live · AMU Stage
-              </p>
+
+              <button
+                type="button"
+                onClick={() => setOnAir((prev) => !prev)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.09em] transition ${
+                  onAir
+                    ? 'border-accent-border bg-accent-soft text-accent'
+                    : 'border-line-strong bg-surface-soft text-muted hover:text-ink'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    onAir ? 'bg-accent motion-safe:animate-ping' : 'bg-muted/60'
+                  }`}
+                />
+                <span>{onAir ? 'On Air' : 'Standby'}</span>
+              </button>
             </div>
 
-            <div
-              className="hidden h-14 w-32 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-soft px-3 sm:flex"
-              aria-hidden="true"
-            >
-              {STAGE_BARS.map((h, i) => (
-                <motion.span
-                  key={i}
-                  className={`w-1.5 rounded-full ${i % 2 === 0 ? 'bg-accent' : 'bg-star'}`}
-                  animate={{
-                    height: [`${Math.round(h * 14)}px`, `${Math.round(h * 34)}px`, `${Math.round(h * 16)}px`],
-                  }}
-                  transition={{
-                    duration: 1.4 + i * 0.14,
-                    repeat: Infinity,
-                    repeatType: 'mirror',
-                    ease: 'easeInOut',
-                  }}
-                  style={{ height: `${Math.round(h * 22)}px` }}
-                />
-              ))}
+            {/* Interactive Stage Equalizer Deck */}
+            <div className="relative z-10 rounded-xl border border-line bg-surface-soft/90 p-3.5">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1 rounded-full border border-line bg-surface p-0.5">
+                  {(['opening', 'keynote', 'qa'] as const).map((cue) => {
+                    const active = stageCue === cue;
+                    return (
+                      <button
+                        key={cue}
+                        type="button"
+                        onClick={() => setStageCue(cue)}
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.07em] transition ${
+                          active
+                            ? 'bg-ink font-semibold text-bg'
+                            : 'text-muted hover:text-ink'
+                        }`}
+                      >
+                        {STAGE_CUES[cue].label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="font-mono text-[9px] uppercase tracking-[0.07em] text-star">
+                  {onAir ? 'Mic Active' : 'Muted'}
+                </span>
+              </div>
+
+              {/* 12 Dancing Equalizer Bars */}
+              <div
+                className="flex h-14 w-full items-end justify-between gap-1.5 px-1 pt-2"
+                aria-hidden="true"
+              >
+                {activeCue.bars.map((bar, i) => {
+                  const basePx = Math.max(8, Math.round(bar * 22));
+                  const peakPx = Math.max(14, Math.round(bar * 46));
+                  return (
+                    <motion.span
+                      key={`${stageCue}-${i}`}
+                      className={`flex-1 rounded-full transition-colors ${
+                        i % 3 === 0 ? 'bg-accent' : i % 3 === 1 ? 'bg-star' : 'bg-highlight'
+                      }`}
+                      animate={
+                        onAir
+                          ? { height: [`${basePx}px`, `${peakPx}px`, `${Math.round(basePx * 0.85)}px`] }
+                          : { height: '6px' }
+                      }
+                      transition={
+                        onAir
+                          ? {
+                              duration: 0.95 + (i % 4) * 0.22,
+                              repeat: Infinity,
+                              repeatType: 'mirror',
+                              ease: 'easeInOut',
+                            }
+                          : { duration: 0.28 }
+                      }
+                    />
+                  );
+                })}
+              </div>
+
+              <p className="mt-2.5 border-t border-line pt-2 font-serif text-xs italic text-muted">
+                {activeCue.note}
+              </p>
             </div>
           </article>
         </Reveal>
