@@ -334,14 +334,14 @@ void main() {
           baseSize += 1.65;
           isSpark = 1.0;
         }
-        alpha = (0.38 + spineBoost * 0.42) * (isBright > 0.5 ? 1.0 : 0.84) * smoothstep(0.96, 0.62, rArm);
+        alpha = (0.38 + spineBoost * 0.42) * (isBright > 0.5 ? 1.0 : 0.84) * (1.0 - smoothstep(0.62, 0.96, rArm));
         vColorMix = clamp(0.18 + rArm * 0.82 + (1.0 - spineBoost) * 0.08, 0.0, 1.0);
       } else {
         float radialGrow = mix(2.4, 5.4, pow(rArm, 1.05));
         baseSize = (radialGrow + szSeed * (2.4 + rArm * 3.6)) * mix(1.0, 0.84, isMobile);
         if (szSeed > 0.91) baseSize += 4.6 * mix(1.0, 0.84, isMobile);
         if (szSeed > 0.97) baseSize += 3.6 * mix(1.0, 0.84, isMobile);
-        alpha = (0.34 + spineBoost * 0.4) * mix(1.0, 0.82, isMobile) * (isBright > 0.5 ? 1.0 : 0.85) * smoothstep(0.96, 0.62, rArm);
+        alpha = (0.34 + spineBoost * 0.4) * mix(1.0, 0.82, isMobile) * (isBright > 0.5 ? 1.0 : 0.85) * (1.0 - smoothstep(0.62, 0.96, rArm));
         vColorMix = clamp(0.18 + rArm * 0.8 + (1.0 - spineBoost) * 0.1, 0.0, 1.0);
       }
     }
@@ -471,7 +471,7 @@ void main() {
     if (vIsSpark > 0.5) {
       col = vec3(0.84, 0.42, 0.08);
     }
-    float inkDot = smoothstep(0.49, 0.36, d);
+    float inkDot = 1.0 - smoothstep(0.36, 0.49, d);
     float a = clamp(inkDot * vAlpha, 0.0, 0.92);
     gl_FragColor = vec4(col, a);
   } else {
@@ -479,7 +479,7 @@ void main() {
     col = mix(col, uColOuter, smoothstep(0.46, 0.96, vColorMix));
     // Dark mode: crisp pinpoint stars with tight controlled glow (softer white lift on crowded mobile!)
     float glow = exp(-d2 * 18.0);
-    float core = smoothstep(0.28, 0.0, d);
+    float core = 1.0 - smoothstep(0.0, 0.28, d);
     col = mix(col, vec3(0.96, 0.94, 0.90), core * 0.42);
     float a = clamp(glow * vAlpha * 0.58 + core * vAlpha * 0.5, 0.0, 0.86);
     gl_FragColor = vec4(col, a);
@@ -503,6 +503,22 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string) {
 function easeOutCubic(t: number) {
   const c = Math.max(0, Math.min(1, t));
   return 1 - Math.pow(1 - c, 3);
+}
+
+function readThemeBgRgb(isLight: boolean): [number, number, number] {
+  const fallback: [number, number, number] = isLight
+    ? [250 / 255, 244 / 255, 237 / 255] // #FAF4ED
+    : [7 / 255, 25 / 255, 26 / 255];    // #07191A
+  if (typeof window === 'undefined') return fallback;
+  const hex = getComputedStyle(document.documentElement)
+    .getPropertyValue('--bg')
+    .trim()
+    .replace('#', '');
+  if (/^[0-9a-f]{6}$/i.test(hex)) {
+    const n = parseInt(hex, 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  return fallback;
 }
 
 /** Playful zero-gravity floating letters inspired by PP-Namias/Galaxy-Animation's enhance(). */
@@ -632,11 +648,13 @@ export function UniverseLandingStage() {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    let bgRgb = readThemeBgRgb(isLight);
     setIsLightTheme(isLight);
     let lastHoveredId: string | null = null;
 
     const themeObs = new MutationObserver(() => {
       isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      bgRgb = readThemeBgRgb(isLight);
       setIsLightTheme(isLight);
     });
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
@@ -659,18 +677,17 @@ export function UniverseLandingStage() {
       data1[o + 3] = Math.random();
     }
 
-    // Attempt WebGL1 GPU particle engine (90K dark galaxy + 100K light ink-dot solar system at locked 60fps!)
+    // Opaque WebGL backbuffer cleared to --bg so additive/alpha blending is 100% identical across all browsers
+    // (avoids premultipliedAlpha: false + SRC_ALPHA/ONE compositor mismatches between Chromium, Firefox, Safari).
     const gl =
       (glCanvas.getContext('webgl', {
-        alpha: true,
-        premultipliedAlpha: false,
+        alpha: false,
         antialias: false,
         depth: true,
         stencil: false,
       }) as WebGLRenderingContext | null) ||
       (glCanvas.getContext('experimental-webgl', {
-        alpha: true,
-        premultipliedAlpha: false,
+        alpha: false,
         depth: true,
       }) as WebGLRenderingContext | null);
 
@@ -942,6 +959,7 @@ export function UniverseLandingStage() {
           camNy: cam.ny,
           camX: cam.x,
           camY: cam.y,
+          bgRgb,
         });
         planetHitBoxes = res.hits;
         lightHover = res.hovered;
@@ -956,13 +974,13 @@ export function UniverseLandingStage() {
           setHoveredPlanet(null);
         }
         gl.disable(gl.DEPTH_TEST);
-        gl.clearColor(0, 0, 0, 0);
+        gl.clearColor(bgRgb[0], bgRgb[1], bgRgb[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.enable(gl.BLEND);
         if (isLight) {
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
         } else {
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE);
         }
 
         gl.useProgram(program);
@@ -1005,6 +1023,11 @@ export function UniverseLandingStage() {
         gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
         if (loc0 >= 0) gl.disableVertexAttribArray(loc0);
         if (loc1 >= 0) gl.disableVertexAttribArray(loc1);
+      } else if (gl) {
+        // Keep opaque WebGL canvas matched to the theme background when falling back to Canvas 2D
+        gl.disable(gl.DEPTH_TEST);
+        gl.clearColor(bgRgb[0], bgRgb[1], bgRgb[2], 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
       }
 
       // ------------------------------------------------------------------

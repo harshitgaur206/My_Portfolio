@@ -302,7 +302,7 @@ void main() {
   float d2 = dot(uv, uv);
   if (d2 > 0.25) discard;
   float d = sqrt(d2);
-  float edge = smoothstep(0.5, 0.4, d);
+  float edge = 1.0 - smoothstep(0.4, 0.5, d);
   gl_FragColor = vec4(vColor, vAlpha * edge);
 }
 `;
@@ -721,6 +721,7 @@ export class LightSolarSystemGL {
     camNy: number;
     camX: number;
     camY: number;
+    bgRgb?: [number, number, number];
   }): { hits: SolarSystemPlanetHit[]; hovered: HoveredPlanetInfo | null } {
     const gl = this.gl;
     if (!this.program || !this.posBuf || !this.metaBuf || !this.colBuf || this.vertexCount === 0) {
@@ -728,6 +729,7 @@ export class LightSolarSystemGL {
     }
 
     const { w, h, dpr, scatter, time, solarTime, mouseX, mouseY, camNx, camNy, camX, camY } = opts;
+    const bgRgb = opts.bgRgb ?? [250 / 255, 244 / 255, 237 / 255];
 
     // Exact bounded fit: >= 40px gap from text column on left & >= 28px margin on right — Neptune never clips!
     const isDesktop = w >= 960;
@@ -803,13 +805,13 @@ export class LightSolarSystemGL {
       };
     }
 
-    gl.clearColor(0, 0, 0, 0);
+    gl.clearColor(bgRgb[0], bgRgb[1], bgRgb[2], 1);
     gl.clearDepth(1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
 
     gl.useProgram(this.program);
 
