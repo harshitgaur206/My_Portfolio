@@ -32,6 +32,7 @@ interface ThemePalette {
 const GRAVITY = 0.58;
 const JUMP_VELOCITY = -10.6;
 const GLITCH_DURATION_MS = 560;
+const TOUCH_IDLE_TO_AUTO_MS = 4500;
 const BASE_SPEED = 4.6;
 const MAX_SPEED = 8.8;
 const HI_KEY = 'hg_contact_dino_hi';
@@ -372,6 +373,8 @@ export function DinoRunnerGame() {
   });
   const modeRef = useRef<GameMode>('auto');
   const cursorInsideRef = useRef(false);
+  const lastInputTypeRef = useRef<'mouse' | 'touch' | 'none'>('none');
+  const lastManualInputRef = useRef(0);
   const dinoYRef = useRef(282 - 40);
   const velYRef = useRef(0);
   const duckingRef = useRef(false);
@@ -416,18 +419,25 @@ export function DinoRunnerGame() {
     [syncScoreDOM]
   );
 
-  const triggerManualJump = useCallback(() => {
-    if (!cursorInsideRef.current) return;
-    if (modeRef.current === 'gameover') {
-      resetRun('manual');
-      return;
-    }
-    const standingTop = sizeRef.current.groundY - 40;
-    if (dinoYRef.current >= standingTop - 1) {
-      velYRef.current = JUMP_VELOCITY;
-      duckingRef.current = false;
-    }
-  }, [resetRun]);
+  const triggerManualJump = useCallback(
+    (forceTouch = false) => {
+      if (!forceTouch && !cursorInsideRef.current) return;
+      if (modeRef.current === 'gameover') {
+        resetRun('manual');
+        return;
+      }
+      if (modeRef.current === 'auto') {
+        setMode('manual');
+        modeRef.current = 'manual';
+      }
+      const standingTop = sizeRef.current.groundY - 40;
+      if (dinoYRef.current >= standingTop - 1) {
+        velYRef.current = JUMP_VELOCITY;
+        duckingRef.current = false;
+      }
+    },
+    [resetRun]
+  );
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -487,20 +497,25 @@ export function DinoRunnerGame() {
     const ro = new ResizeObserver(resize);
     ro.observe(parentSection);
 
-    const onPointerEnter = () => {
+    const onPointerEnter = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       cursorInsideRef.current = true;
+      lastInputTypeRef.current = 'mouse';
       if (modeRef.current === 'auto') {
         setMode('manual');
         modeRef.current = 'manual';
       }
     };
 
-    const onPointerLeave = () => {
+    const onPointerLeave = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       cursorInsideRef.current = false;
       duckingRef.current = false;
+      const touchStillActive =
+        lastInputTypeRef.current === 'touch' && performance.now() - lastManualInputRef.current < TOUCH_IDLE_TO_AUTO_MS;
       if (modeRef.current === 'gameover') {
-        resetRun('auto');
-      } else {
+        resetRun(touchStillActive ? 'manual' : 'auto');
+      } else if (!touchStillActive) {
         setMode('auto');
         modeRef.current = 'auto';
       }
@@ -509,9 +524,17 @@ export function DinoRunnerGame() {
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && target.closest('a, button, input, textarea, select')) return;
-      if (cursorInsideRef.current) {
-        triggerManualJump();
+      if (e.pointerType === 'mouse') {
+        lastInputTypeRef.current = 'mouse';
+        lastManualInputRef.current = performance.now();
+        if (cursorInsideRef.current) {
+          triggerManualJump(false);
+        }
+        return;
       }
+      lastInputTypeRef.current = 'touch';
+      lastManualInputRef.current = performance.now();
+      triggerManualJump(true);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -527,9 +550,11 @@ export function DinoRunnerGame() {
 
       if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
         e.preventDefault();
-        triggerManualJump();
+        lastManualInputRef.current = performance.now();
+        triggerManualJump(false);
       } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
         e.preventDefault();
+        lastManualInputRef.current = performance.now();
         duckingRef.current = true;
         if (dinoYRef.current < sizeRef.current.groundY - 40) {
           velYRef.current = Math.max(velYRef.current, 7);
@@ -609,17 +634,32 @@ export function DinoRunnerGame() {
 
       const theme = themeRef.current;
       const { w, h, groundY, dinoX } = sizeRef.current;
-      const currentMode = modeRef.current;
-      const isRunning = currentMode === 'auto' || currentMode === 'manual';
-      const isCrashed = currentMode === 'gameover';
       const standingTop = groundY - 40;
 
-      if (isCrashed && now - glitchStartRef.current >= GLITCH_DURATION_MS) {
-        resetRun(cursorInsideRef.current ? 'manual' : 'auto');
+      if (modeRef.current === 'gameover' && now - glitchStartRef.current >= GLITCH_DURATION_MS) {
+        const touchStillActive =
+          lastInputTypeRef.current === 'touch' && now - lastManualInputRef.current < TOUCH_IDLE_TO_AUTO_MS;
+        resetRun(cursorInsideRef.current || touchStillActive ? 'manual' : 'auto');
       }
 
-      if (isRunning) {
-        if (currentMode === 'auto') {
+      if (
+        modeRef.current === 'manual' &&
+        !cursorInsideRef.current &&
+        lastInputTypeRef.current === 'touch' &&
+        now - lastManualInputRef.current >= TOUCH_IDLE_TO_AUTO_MS &&
+        dinoYRef.current >= standingTop - 1
+      ) {
+        duckingRef.current = false;
+        setMode('auto');
+        modeRef.current = 'auto';
+      }
+
+      const activeMode = modeRef.current;
+      const activeRunning = activeMode === 'auto' || activeMode === 'manual';
+      const isCrashed = activeMode === 'gameover';
+
+      if (activeRunning) {
+        if (activeMode === 'auto') {
           const ahead = obstaclesRef.current.find((obs) => obs.x + obs.w >= dinoX + 4);
           const leadDist = 66 + speedRef.current * 8.4;
           if (ahead && ahead.x - dinoX < leadDist) {
@@ -676,7 +716,7 @@ export function DinoRunnerGame() {
         }
         obstaclesRef.current = nextObs;
 
-        if (currentMode === 'manual') {
+        if (activeMode === 'manual') {
           const isAirborne = dinoYRef.current < standingTop - 1;
           const isDucking = duckingRef.current && !isAirborne;
           const dinoBox = isDucking
@@ -757,7 +797,7 @@ export function DinoRunnerGame() {
       const isAirborne = dinoYRef.current < standingTop - 1;
       const isDucking = duckingRef.current && !isAirborne;
       const dinoDrawY = isDucking ? groundY - 20 : dinoYRef.current;
-      const legFrame = isRunning && !isAirborne ? Math.floor(animTimeRef.current / 85) % 2 : 0;
+      const legFrame = activeRunning && !isAirborne ? Math.floor(animTimeRef.current / 85) % 2 : 0;
 
       if (glitchActive) {
         ctx.globalAlpha = 0.5;
@@ -826,7 +866,16 @@ export function DinoRunnerGame() {
             }`}
           />
           <span className="uppercase">
-            {mode === 'auto' ? 'Auto' : mode === 'gameover' ? 'Glitch · Restarting' : 'Space / Click · ↓ Duck'}
+            {mode === 'auto' ? (
+              'Auto'
+            ) : mode === 'gameover' ? (
+              'Glitch · Restarting'
+            ) : (
+              <>
+                <span className="hidden md:inline">Space / Click · ↓ Duck</span>
+                <span className="md:hidden">Manual · Tap to jump</span>
+              </>
+            )}
           </span>
         </span>
         <span ref={hiElRef} className="text-muted/70">HI 00000</span>
