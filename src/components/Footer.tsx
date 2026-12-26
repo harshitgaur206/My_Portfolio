@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUp,
@@ -33,6 +33,7 @@ function formatISTTime(): string {
 }
 
 export function Footer({ onOpenTerminal }: FooterProps) {
+  const { pathname } = useLocation();
   const [copied, setCopied] = useState(false);
   const [istTime, setIstTime] = useState<string>(() => formatISTTime());
 
@@ -81,21 +82,21 @@ export function Footer({ onOpenTerminal }: FooterProps) {
         </span>
       </div>
 
-      <div className="container-star relative z-10 py-14 sm:py-16 md:py-22">
-        <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+      <div className="container-star relative z-10 py-11 sm:py-16 md:py-22">
+        <div className="grid items-stretch gap-7 lg:grid-cols-12 lg:gap-10">
           {/* Left 7 Cols: Bold Next Coordinate Callout */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="flex min-w-0 flex-col justify-between lg:col-span-7"
           >
             <div>
               <div className="flex flex-wrap items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.11em]">
                 <span className="inline-flex items-center gap-2 rounded-full border border-star-border bg-star-soft px-3 py-1 text-star">
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-star opacity-70" />
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-star opacity-70 motion-safe:animate-ping" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-star" />
                   </span>
                   <span>Next Coordinate</span>
@@ -169,27 +170,29 @@ export function Footer({ onOpenTerminal }: FooterProps) {
                 </motion.a>
               </div>
 
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
-                <Link
-                  to="/contact"
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-accent-border bg-surface/80 px-5 py-2.5 text-sm font-medium text-accent transition-colors hover:border-accent hover:bg-accent-soft sm:w-auto"
-                >
-                  <span>Contact form</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </motion.div>
+              {pathname !== '/contact' && (
+                <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="w-full sm:w-auto">
+                  <Link
+                    to="/contact"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-accent-border bg-surface/80 px-5 py-2.5 text-sm font-medium text-accent transition-colors hover:border-accent hover:bg-accent-soft sm:w-auto"
+                  >
+                    <span>Contact form</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </motion.div>
+              )}
             </div>
           </motion.div>
 
           {/* Right 5 Cols: Interactive Launchpad Card */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.48, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.42, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
             onMouseMove={handleCardMove}
             style={{ boxShadow: 'var(--shadow-card)' }}
-            className="group/dock relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-line-strong bg-surface/90 p-5 backdrop-blur-md sm:p-6 lg:col-span-5"
+            className="group/dock relative flex min-w-0 flex-col justify-between overflow-hidden rounded-[22px] border border-line-strong bg-surface/90 p-4 backdrop-blur-md sm:rounded-[26px] sm:p-6 lg:col-span-5"
           >
             {/* Cursor spotlight */}
             <span
@@ -276,11 +279,22 @@ export function Footer({ onOpenTerminal }: FooterProps) {
           </motion.div>
         </div>
 
-        {/* Clean grounded colophon bar */}
-        <div className="mt-12 flex items-center justify-center border-t border-line pt-6 text-center font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
+        {/* Clean grounded colophon bar (balanced 4+3 wrap on mobile, single row on sm+) */}
+        <div className="mt-9 flex flex-col items-center justify-between gap-3.5 border-t border-line pt-5 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-muted sm:mt-12 sm:flex-row sm:pt-6 sm:text-left sm:text-[10.5px]">
           <span>
             © {new Date().getFullYear()} {SITE.name}
           </span>
+          <nav
+            aria-label="Footer navigation"
+            className="grid grid-cols-3 justify-items-center gap-x-5 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-x-5"
+          >
+            <Link to="/" className="whitespace-nowrap transition-colors hover:text-accent">Home</Link>
+            <Link to="/about" className="whitespace-nowrap transition-colors hover:text-accent">About</Link>
+            <Link to="/projects" className="whitespace-nowrap transition-colors hover:text-accent">Projects</Link>
+            <Link to="/resume" className="whitespace-nowrap transition-colors hover:text-accent">Resume</Link>
+            <Link to="/contact" className="whitespace-nowrap transition-colors hover:text-accent">Contact</Link>
+            <Link to="/life" className="whitespace-nowrap transition-colors hover:text-accent">Me</Link>
+          </nav>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
+import { ExternalLink, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import type { SpotifyTrack } from '../../content/music';
 import { fetchSpotifyTrackMeta, type SpotifyTrackMeta } from '../../lib/spotifyIframeApi';
 
@@ -92,7 +92,13 @@ function VinylPlatter({
         >
           {meta?.thumbnailUrl ? (
             <div className="relative h-full w-full overflow-hidden rounded-full">
-              <img src={meta.thumbnailUrl} alt={meta.title} className="h-full w-full object-cover" />
+              <img
+                src={meta.thumbnailUrl}
+                alt={meta.title}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
               <span
                 className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg ring-1 ring-white/60 ${holeDim}`}
               />
@@ -419,14 +425,27 @@ export function NowPlayingDiscCard({
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setRpm((r) => (r === 33 ? 45 : 33))}
-                    title="Toggle turntable speed"
-                    className="rounded-full border border-line bg-surface-soft px-2.5 py-1 font-mono text-[9.5px] font-semibold tracking-[0.06em] text-muted transition hover:border-accent hover:text-accent"
-                  >
-                    {rpm} RPM
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <a
+                      href={`https://open.spotify.com/track/${track.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Open full song on Spotify"
+                      title="Open full song on Spotify"
+                      className="inline-flex items-center gap-1 rounded-full border border-accent-border/80 bg-accent-soft px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-accent transition hover:bg-accent hover:text-accent-ink"
+                    >
+                      <span>Spotify</span>
+                      <ExternalLink className="h-2.5 w-2.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setRpm((r) => (r === 33 ? 45 : 33))}
+                      title="Toggle turntable speed"
+                      className="rounded-full border border-line bg-surface-soft px-2 py-1 font-mono text-[9px] font-semibold tracking-[0.05em] text-muted transition hover:border-accent hover:text-accent"
+                    >
+                      {rpm}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -556,7 +575,7 @@ export function NowPlayingDiscCard({
             />
 
             {/* Full Transport Controls */}
-            <div className="relative z-10 mt-6 flex items-center justify-center gap-3">
+            <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => setRpm((r) => (r === 33 ? 45 : 33))}
@@ -600,6 +619,16 @@ export function NowPlayingDiscCard({
                 </button>
               )}
             </div>
+
+            <a
+              href={`https://open.spotify.com/track/${track.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative z-10 mt-5 inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-4 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-accent transition hover:bg-accent hover:text-accent-ink"
+            >
+              <span>Open full track on Spotify</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
           </motion.div>
         </motion.div>
       )}

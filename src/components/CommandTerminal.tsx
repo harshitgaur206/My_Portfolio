@@ -192,7 +192,11 @@ export function CommandTerminal({ open, onClose }: CommandTerminalProps) {
               </button>
             </div>
 
-            <div className="max-h-72 space-y-2.5 overflow-y-auto px-4 py-4 font-mono text-xs leading-relaxed">
+            <div
+              role="log"
+              aria-live="polite"
+              className="max-h-72 space-y-2.5 overflow-y-auto px-4 py-4 font-mono text-xs leading-relaxed"
+            >
               {lines.map((line) => (
                 <pre
                   key={line.id}

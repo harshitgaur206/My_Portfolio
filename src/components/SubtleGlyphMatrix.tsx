@@ -43,8 +43,8 @@ export function SubtleGlyphMatrix({ className = '' }: { className?: string }) {
     paletteRef.current = isLight
       ? {
           rgb: '42, 26, 18',
-          accentRgb: '194, 80, 15',
-          starRgb: '138, 106, 85',
+          accentRgb: '178, 69, 9',
+          starRgb: '111, 83, 64',
           baseAlpha: 0.115,
           headAlpha: 0.24,
         }
@@ -68,12 +68,18 @@ export function SubtleGlyphMatrix({ className = '' }: { className?: string }) {
     if (!ctx) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lowPower =
+      typeof navigator !== 'undefined' &&
+      ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+        ('deviceMemory' in navigator && Number((navigator as { deviceMemory?: number }).deviceMemory) <= 2));
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let isMobile = window.innerWidth < 768;
     let rafId = 0;
     let visible = true;
     let lastTime = performance.now();
+    let lastFrameTime = 0;
 
     const targetPtr = { x: -9999, y: -9999, active: false };
     const smoothPtr = { x: -9999, y: -9999 };
@@ -99,6 +105,7 @@ export function SubtleGlyphMatrix({ className = '' }: { className?: string }) {
       if (rect.width === 0 || rect.height === 0) return;
       width = rect.width;
       height = rect.height;
+      isMobile = window.innerWidth < 768;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -109,6 +116,7 @@ export function SubtleGlyphMatrix({ className = '' }: { className?: string }) {
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || isMobile) return;
       const rect = wrapper.getBoundingClientRect();
       const inside =
         e.clientX >= rect.left &&
@@ -155,13 +163,20 @@ export function SubtleGlyphMatrix({ className = '' }: { className?: string }) {
 
     const tick = (now: number) => {
       if (!visible || document.hidden) return;
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      if (reduced) {
+      if (reduced || lowPower) {
         drawStatic();
         return;
       }
+
+      const minInterval = isMobile ? 1000 / 30 : 1000 / 60;
+      if (now - lastFrameTime < minInterval) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastFrameTime = now;
+
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
 
       if (targetPtr.active) {
         smoothPtr.x += (targetPtr.x - smoothPtr.x) * 0.18;

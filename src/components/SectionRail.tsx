@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export interface RailSection {
   id: string;
@@ -11,9 +11,14 @@ interface SectionRailProps {
   sections: RailSection[];
 }
 
+/**
+ * Minimal architectural right-edge index ruler (replaces the bulky dot pill):
+ * a delicate hairline progress track, crisp horizontal section ticks, a sliding
+ * active indicator, and clean hover labels that glide open together.
+ */
 export function SectionRail({ sections }: SectionRailProps) {
   const [activeId, setActiveId] = useState(sections[0]?.id ?? '');
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const obs = new IntersectionObserver(
@@ -25,7 +30,7 @@ export function SectionRail({ sections }: SectionRailProps) {
           setActiveId(visible[0].target.id);
         }
       },
-      { threshold: [0.2, 0.45, 0.7] }
+      { threshold: [0.15, 0.4, 0.65] }
     );
 
     sections.forEach(({ id }) => {
@@ -41,74 +46,80 @@ export function SectionRail({ sections }: SectionRailProps) {
   };
 
   const currentIdx = Math.max(0, sections.findIndex((s) => s.id === activeId));
-  const step = (delta: number) => {
-    const nextIdx = Math.min(sections.length - 1, Math.max(0, currentIdx + delta));
-    jumpTo(sections[nextIdx].id);
-  };
+  const currentSection = sections[currentIdx] ?? sections[0];
+  const progressPct = sections.length > 1 ? (currentIdx / (sections.length - 1)) * 100 : 100;
 
   return (
     <aside
       aria-label="Section quick navigation"
-      className="fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-line bg-surface/85 px-2 py-2.5 backdrop-blur-md lg:right-5 lg:flex"
+      onMouseEnter={() => setExpanded(true)}
+      onMouseLeave={() => setExpanded(false)}
+      onFocus={() => setExpanded(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setExpanded(false);
+        }
+      }}
+      className="fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 flex-col items-end lg:right-5 lg:flex"
     >
-      <button
-        type="button"
-        onClick={() => step(-1)}
-        disabled={currentIdx === 0}
-        aria-label="Previous section"
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted transition-colors hover:text-accent disabled:opacity-30"
-      >
-        <ChevronUp className="h-3.5 w-3.5" />
-      </button>
+      {/* Active floating coordinate readout */}
+      <div className="mb-3 flex items-center gap-1.5 pr-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted tabular-nums">
+        <span className="font-semibold text-accent">{currentSection?.code}</span>
+        <span className="opacity-45">/</span>
+        <span>{String(sections.length).padStart(2, '0')}</span>
+      </div>
 
-      <div className="flex flex-col items-center gap-2.5 py-1">
+      {/* Hairline index ticks + vertical scroll progress spine */}
+      <div className="relative flex flex-col items-end gap-4 py-1 pr-2">
+        {/* Background vertical spine */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 bottom-0 w-px bg-line-strong/80"
+        />
+        {/* Live sliding fill along the spine */}
+        <motion.span
+          aria-hidden="true"
+          animate={{ height: `${progressPct}%` }}
+          transition={{ type: 'spring', stiffness: 200, damping: 28 }}
+          className="pointer-events-none absolute top-0 right-0 w-[2px] translate-x-[0.5px] rounded-full bg-accent"
+        />
+
         {sections.map((section) => {
           const active = activeId === section.id;
-          const showLabel = hoveredId === section.id;
           return (
-            <div
+            <button
               key={section.id}
-              className="relative flex items-center"
-              onMouseEnter={() => setHoveredId(section.id)}
-              onMouseLeave={() => setHoveredId(null)}
+              type="button"
+              onClick={() => jumpTo(section.id)}
+              aria-label={`Jump to ${section.label}`}
+              aria-current={active ? 'true' : undefined}
+              className="group flex items-center gap-2.5 py-0.5 focus-visible:outline-offset-4"
             >
-              {showLabel && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-8 whitespace-nowrap rounded-full border border-accent-border bg-surface px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink shadow-sm"
-                >
-                  <span className="text-accent">{section.code}</span> {section.label}
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={() => jumpTo(section.id)}
-                aria-label={`Jump to ${section.label}`}
-                aria-current={active ? 'true' : undefined}
-                className="flex h-3 w-3 items-center justify-center rounded-full transition-transform hover:scale-125"
+              {/* Crisp label revealed on hover/focus */}
+              <span
+                className={`whitespace-nowrap font-mono text-[9.5px] uppercase tracking-[0.1em] transition-all duration-200 ${
+                  expanded
+                    ? active
+                      ? 'translate-x-0 font-semibold text-accent opacity-100'
+                      : 'translate-x-0 text-muted opacity-90 group-hover:text-ink'
+                    : 'pointer-events-none translate-x-2 opacity-0'
+                }`}
               >
-                <span
-                  style={active ? { boxShadow: '0 0 10px var(--accent)' } : undefined}
-                  className={`block rounded-full transition-all duration-200 ${
-                    active ? 'h-2.5 w-2.5 bg-accent' : 'h-1.5 w-1.5 bg-muted/45 hover:bg-ink'
-                  }`}
-                />
-              </button>
-            </div>
+                {section.label}
+              </span>
+
+              {/* Horizontal architectural ruler tick */}
+              <span
+                className={`block h-[1.5px] rounded-full transition-all duration-250 ${
+                  active
+                    ? 'w-7 bg-accent'
+                    : 'w-3 bg-muted/50 group-hover:w-5 group-hover:bg-ink'
+                }`}
+              />
+            </button>
           );
         })}
       </div>
-
-      <button
-        type="button"
-        onClick={() => step(1)}
-        disabled={currentIdx === sections.length - 1}
-        aria-label="Next section"
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted transition-colors hover:text-accent disabled:opacity-30"
-      >
-        <ChevronDown className="h-3.5 w-3.5" />
-      </button>
     </aside>
   );
 }

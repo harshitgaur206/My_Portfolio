@@ -1,11 +1,20 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LayoutGrid, Sparkles } from 'lucide-react';
+import { ArrowRight, LayoutGrid, Sparkles } from 'lucide-react';
 import { PROJECT_CATEGORIES, ProjectCategory, PROJECTS } from '../content/projects';
+import { SKILL_GROUPS } from '../content/skills';
 import { SectionLabel } from '../components/SectionLabel';
 import { ProjectCard } from '../components/ProjectCard';
 import { ConstellationSky } from '../components/ConstellationSky';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+const ACTIVELY_LEARNING = [
+  ...SKILL_GROUPS.flatMap((g) => g.items.filter((i) => i.level === 'Learning').map((i) => i.name)),
+  'GeoAI & Soil Temperature',
+  'Robotic Arm Kinematics',
+  'Edge ONNX / TensorRT',
+];
 
 export function ProjectsPage() {
   useDocumentTitle(
@@ -76,29 +85,40 @@ export function ProjectsPage() {
         <div
           role="group"
           aria-label="Filter projects by category"
-          className="mt-8 flex flex-wrap gap-2"
+          className="mt-6 grid grid-cols-2 gap-2 min-[400px]:flex min-[400px]:flex-wrap sm:mt-8"
         >
           {PROJECT_CATEGORIES.map((cat) => {
             const active = activeCategory === cat;
+            const count =
+              cat === 'All'
+                ? PROJECTS.length
+                : PROJECTS.filter((p) => p.categories.includes(cat)).length;
             return (
               <button
                 key={cat}
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveCategory(cat)}
-                className={`rounded-full border px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.08em] transition-all duration-150 hover:-translate-y-0.5 sm:px-4 sm:text-[11px] ${
+                className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.07em] transition-all duration-150 hover:-translate-y-0.5 sm:px-4 sm:text-[11px] sm:tracking-[0.08em] ${
                   active
-                    ? 'border-accent bg-accent-soft text-accent'
+                    ? 'border-accent bg-accent-soft font-semibold text-accent'
                     : 'border-line-strong bg-surface text-muted hover:border-accent-border hover:text-ink'
                 }`}
               >
-                {cat}
+                <span>{cat}</span>
+                <span className={`tabular-nums ${active ? 'text-accent' : 'text-muted/80'}`}>
+                  ({count})
+                </span>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-10">
+        <div
+          role="tabpanel"
+          aria-label={`${viewMode === 'sky' ? 'Constellation sky' : 'Grid'} view of ${activeCategory} projects`}
+          className="mt-10"
+        >
           {viewMode === 'sky' ? (
             <ConstellationSky projects={filtered} />
           ) : filtered.length === 0 ? (
@@ -135,36 +155,53 @@ export function ProjectsPage() {
                 ))}
               </AnimatePresence>
 
-              {/* Incubating teaser card */}
-              <motion.div
+              {/* Calm, understated Incubating & Still Learning note */}
+              <motion.section
+                id="incubating"
                 layout
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.35 }}
-                className="relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-2xl border border-dashed border-accent-border/75 bg-surface/55 p-6 sm:p-7"
+                aria-label="Incubating ideas and active learning"
+                className="relative scroll-mt-24 overflow-hidden rounded-2xl border border-dashed border-line-strong bg-surface/60 p-5 sm:p-6 md:col-span-2"
               >
-                <div aria-hidden="true" className="blueprint-grid pointer-events-none absolute inset-0 opacity-35" />
-                <div className="relative z-10 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-3 py-1 font-mono text-[10px] uppercase tracking-[0.11em] text-accent">
-                    <span className="relative flex h-2 w-2" aria-hidden="true">
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-65 motion-safe:animate-ping" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+                  <div className="max-w-2xl">
+                    <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.11em] text-muted">
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent/80" aria-hidden="true" />
+                      <span>Incubating</span>
                     </span>
-                    <span>Incubating</span>
-                  </span>
-                  <Sparkles className="h-4 w-4 text-star/80" />
-                </div>
 
-                <div className="relative z-10 mt-8">
-                  <h3 className="font-display text-2xl font-bold tracking-tight text-ink">
-                    A lot more is coming soon.
-                  </h3>
-                  <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-                    New ideas, prototypes, and late-night experiments are quietly incubating in the background — check back soon.
-                  </p>
+                    <h3 className="mt-2 font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+                      Still learning &amp; experimenting quietly.
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                      I don&apos;t have everything figured out yet — most new projects start as small questions,
+                      rough prototypes, and things I&apos;m actively studying.
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {ACTIVELY_LEARNING.map((topic) => (
+                        <span
+                          key={topic}
+                          className="rounded-full border border-line bg-surface-soft px-2.5 py-0.5 font-mono text-[10px] text-muted"
+                        >
+                          {topic}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Link
+                    to="/contact"
+                    className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-accent transition-colors hover:text-accent-hover hover:underline underline-offset-4"
+                  >
+                    <span>Say hello</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
-              </motion.div>
+              </motion.section>
             </motion.div>
           )}
         </div>

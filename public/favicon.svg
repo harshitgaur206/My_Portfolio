@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#05070D" />
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="1.5" />
-  <line x1="16" y1="20" x2="29" y2="33" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="1" />
-  <line x1="48" y1="16" x2="48" y2="46" stroke="#22D3EE" stroke-opacity="0.2" stroke-width="1" />
-  <circle cx="48" cy="16" r="2.8" fill="#F5B841" />
-  <text x="13" y="42" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="26" letter-spacing="-0.04em" fill="#E6EAF2">HG</text>
+  <rect width="64" height="64" rx="16" fill="#FAF4ED" />
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#FFFCF8" stroke="#2A1A12" stroke-opacity="0.16" stroke-width="2" />
+  <path
+    d="M14.5 18V46M29.5 18V46M14.5 32H29.5"
+    fill="none"
+    stroke="#2A1A12"
+    stroke-width="4.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M49.5 23C47.8 19.9 44.8 18 41 18C35.5 18 32 23.4 32 32C32 40.6 35.5 46 41.3 46C45.8 46 49.5 42.9 49.5 37.9V33.3H42.5"
+    fill="none"
+    stroke="#2A1A12"
+    stroke-width="4.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="51" cy="46" r="3.2" fill="#B5480A" />
 </svg>

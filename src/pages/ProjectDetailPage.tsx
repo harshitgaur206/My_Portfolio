@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ExternalLink, Github, Maximize2, X } from 'lucide-react';
 import { PROJECTS } from '../content/projects';
+import { ProjectCover } from '../components/ProjectCover';
 import { ProjectDiagram } from '../components/ProjectDiagram';
 import { StatusBadge } from '../components/StatusBadge';
 import { NotFoundPage } from './NotFoundPage';
@@ -25,26 +26,15 @@ export function ProjectDetailPage() {
   const project = currentIndex >= 0 ? sorted[currentIndex] : null;
   const nextProject = currentIndex >= 0 ? sorted[(currentIndex + 1) % sorted.length] : null;
 
-  const [progress, setProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<string>('problem');
   const [zoomOpen, setZoomOpen] = useState(false);
+  const expandBtnRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useDocumentTitle(
     project ? `${project.shortTitle} — Case Study | Harshit Gaur` : 'Case Study Not Found — Harshit Gaur',
     project?.summary
   );
-
-  useEffect(() => {
-    const onScroll = () => {
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      if (total > 0) {
-        setProgress(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
-      }
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [slug]);
 
   useEffect(() => {
     if (!project) return;
@@ -66,11 +56,21 @@ export function ProjectDetailPage() {
 
   useEffect(() => {
     if (!zoomOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 40);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setZoomOpen(false);
+      if (e.key === 'Escape') {
+        setZoomOpen(false);
+        expandBtnRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [zoomOpen]);
 
   if (!project) {
@@ -79,13 +79,6 @@ export function ProjectDetailPage() {
 
   return (
     <div className="bg-bg pt-24 pb-20 sm:pb-24 md:pt-36">
-      <div aria-hidden="true" className="fixed inset-x-0 top-16 z-40 h-[2px] bg-line md:top-[76px]">
-        <div
-          className="h-full bg-accent transition-[width] duration-75"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-
       <article className="container-star">
         <Link
           to="/projects"
@@ -158,13 +151,14 @@ export function ProjectDetailPage() {
 
         <div className="mt-10">
           <button
+            ref={expandBtnRef}
             type="button"
             onClick={() => setZoomOpen(true)}
             aria-label="Expand project architecture visual"
             className="group relative block w-full overflow-hidden rounded-2xl border border-line-strong bg-surface text-left transition-colors hover:border-accent-border"
           >
             <div className="aspect-[16/9] w-full">
-              <ProjectDiagram kind={project.diagram} mode="cover" className="h-full w-full" />
+              <ProjectCover kind={project.diagram} variant="hero" className="h-full w-full" />
             </div>
             <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink backdrop-blur-sm transition-colors group-hover:border-accent-border group-hover:text-accent">
               <Maximize2 className="h-3 w-3" />
@@ -173,11 +167,22 @@ export function ProjectDetailPage() {
           </button>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {project.caseStudy.metrics.map((m) => (
-            <div key={m.label} className="rounded-xl border border-line bg-surface p-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">{m.label}</p>
-              <p className="mt-1.5 font-display text-lg font-semibold text-star">{m.value}</p>
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:grid-cols-3 sm:gap-4">
+          {project.caseStudy.metrics.map((m, idx) => (
+            <div
+              key={m.label}
+              className={`rounded-xl border border-line bg-surface p-3.5 sm:p-4 ${
+                idx === project.caseStudy.metrics.length - 1 && project.caseStudy.metrics.length === 3
+                  ? 'col-span-2 sm:col-span-1'
+                  : ''
+              }`}
+            >
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.07em] text-muted sm:text-[10px] sm:tracking-[0.08em]">
+                {m.label}
+              </p>
+              <p className="mt-1 font-display text-[15px] font-semibold text-star sm:mt-1.5 sm:text-lg">
+                {m.value}
+              </p>
             </div>
           ))}
         </div>
@@ -333,8 +338,12 @@ export function ProjectDetailPage() {
             className="fixed inset-0 z-[80] flex items-center justify-center p-4 backdrop-blur-md"
           >
             <button
+              ref={closeBtnRef}
               type="button"
-              onClick={() => setZoomOpen(false)}
+              onClick={() => {
+                setZoomOpen(false);
+                expandBtnRef.current?.focus();
+              }}
               aria-label="Close expanded view"
               className="fixed top-5 right-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink hover:border-accent-border"
             >
@@ -345,7 +354,7 @@ export function ProjectDetailPage() {
               className="w-full max-w-5xl overflow-hidden rounded-2xl border border-line-strong bg-surface"
             >
               <div className="aspect-[16/9] w-full">
-                <ProjectDiagram kind={project.diagram} mode="cover" className="h-full w-full" />
+                <ProjectCover kind={project.diagram} variant="hero" className="h-full w-full" />
               </div>
             </div>
           </motion.div>

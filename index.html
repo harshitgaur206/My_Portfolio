@@ -2,69 +2,161 @@
 <html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Harshit Gaur — Systems that see, sense, and predict</title>
     <meta
       name="description"
       content="Portfolio of Harshit Gaur — B.Tech CSE student at ZHCET, Aligarh Muslim University building real-time computer vision, geospatial AI, full-stack software, and embedded robotics."
     />
+    <meta name="author" content="Harshit Gaur" />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#FAF4ED" />
     <script>
       try {
         var saved = localStorage.getItem('hg-theme');
+        var activeTheme = (saved === 'light' || saved === 'dark') ? saved : 'light';
         if (saved === 'light' || saved === 'dark') {
           document.documentElement.setAttribute('data-theme', saved);
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', saved === 'light' ? '#FAF4ED' : '#07191A');
         }
+        var imgs = activeTheme === 'dark'
+          ? ['/images/loader-galaxy.jpg', '/images/loader-solar.jpg']
+          : ['/images/loader-galaxy-light.jpg', '/images/loader-solar-light.jpg'];
+        imgs.forEach(function (src) {
+          var l = document.createElement('link');
+          l.rel = 'preload';
+          l.as = 'image';
+          l.href = src;
+          document.head.appendChild(l);
+        });
       } catch (e) {}
     </script>
 
-    <!-- Open Graph / Social -->
-    <link rel="canonical" href="https://harshitgaur.vercel.app/" />
+    <!-- Canonical & Open Graph / Social -->
+    <link rel="canonical" href="https://harshitgaur.is-a.dev/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://harshitgaur.vercel.app/" />
-    <meta property="og:title" content="Harshit Gaur — AI, Software & Robotics" />
+    <meta property="og:site_name" content="Harshit Gaur" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://harshitgaur.is-a.dev/" />
+    <meta property="og:title" content="Harshit Gaur — AI, Software &amp; Robotics" />
     <meta
       property="og:description"
       content="I build systems that see, sense and predict. Computer vision, geospatial AI, full-stack engineering, and embedded hardware."
     />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Harshit Gaur — AI, Software & Robotics" />
+    <meta property="og:image" content="https://harshitgaur.is-a.dev/og-image.png" />
+    <meta property="og:image:secure_url" content="https://harshitgaur.is-a.dev/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Harshit Gaur — I build systems that see, sense and predict." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://harshitgaur.is-a.dev/" />
+    <meta name="twitter:title" content="Harshit Gaur — AI, Software &amp; Robotics" />
     <meta
       name="twitter:description"
       content="Computer vision, geospatial AI, full-stack software, and embedded robotics."
     />
+    <meta name="twitter:image" content="https://harshitgaur.is-a.dev/og-image.png" />
+    <meta name="twitter:image:alt" content="Harshit Gaur — I build systems that see, sense and predict." />
 
-    <!-- Favicon -->
+    <!-- Favicon (vector SVG + PNG fallbacks) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="128x128" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-    <!-- Fonts: Space Grotesk, Inter, JetBrains Mono + multilingual script fallbacks -->
+    <!-- Preload hero portrait mask used by Canvas stipple portrait -->
+    <link rel="preload" as="image" href="/images/harshit-portrait-mask.jpg" fetchpriority="high" />
+
+    <!-- Primary Fonts: Space Grotesk, Inter, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Arabic:wght@600;700&family=Noto+Sans+Devanagari:wght@600;700&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <!-- JSON-LD Person Schema -->
+    <!-- Non-blocking subsetted multilingual fonts for the glitch name & glyph matrix -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@600;700&text=%D8%AA%D8%B1%D8%B3%D8%B4%D9%85%D9%86%D9%88%DA%91%DA%AF%DB%81&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700&text=%E0%A4%95%E0%A4%97%E0%A4%A1%E0%A4%A4%E0%A4%A6%E0%A4%A8%E0%A4%AE%E0%A4%B0%E0%A4%B6%E0%A4%B7%E0%A4%B8%E0%A4%B9%E0%A4%BC%E0%A4%BF%E0%A5%8C%E0%A5%8D&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&text=%E3%82%A2%E3%82%A4%E3%82%A6%E3%82%A8%E3%82%AA%E3%82%AC%E3%82%B7%E3%82%BB%E3%83%83%E3%83%84%E3%83%88%E3%83%8F%E3%83%9B%E3%83%A9%E3%83%AB%E3%83%B3&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700&text=%EA%B0%80%EA%B8%B8%EB%85%B8%EB%8B%A4%EB%A5%B4%EB%AF%B8%EB%B3%84%EB%B9%9B%EC%8A%A4%EC%8B%9C%EC%8B%AF%EC%9A%B0%ED%85%9C%ED%95%98&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@600;700&family=Noto+Sans+Devanagari:wght@600;700&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+
+    <!-- JSON-LD Person & WebSite Schema -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Harshit Gaur",
-        "jobTitle": "B.Tech CSE Undergraduate & AI / Software Builder",
-        "affiliation": {
-          "@type": "CollegeOrUniversity",
-          "name": "Aligarh Muslim University (ZHCET)"
-        },
-        "email": "mailto:hgaur9368@gmail.com",
-        "sameAs": [
-          "https://github.com/harshitgaur206",
-          "https://linkedin.com/in/harshit-gaur-7947a7315",
-          "https://vyomikx.in/"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://harshitgaur.is-a.dev/#person",
+            "name": "Harshit Gaur",
+            "url": "https://harshitgaur.is-a.dev/",
+            "image": "https://harshitgaur.is-a.dev/og-image.png",
+            "jobTitle": "B.Tech CSE Undergraduate & AI / Software Builder",
+            "description": "Computer science student at ZHCET, Aligarh Muslim University building real-time computer vision, geospatial AI, full-stack software, and embedded robotics.",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Zakir Husain College of Engineering and Technology, Aligarh Muslim University"
+            },
+            "knowsAbout": [
+              "Computer Vision",
+              "Machine Learning",
+              "Full-Stack Web Development",
+              "FastAPI",
+              "React",
+              "Next.js",
+              "Embedded Robotics",
+              "Remote Sensing and GIS"
+            ],
+            "email": "mailto:hgaur9368@gmail.com",
+            "sameAs": [
+              "https://github.com/harshitgaur206",
+              "https://linkedin.com/in/harshit-gaur-7947a7315",
+              "https://vyomikx.in/",
+              "https://innoverseamu.in/"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://harshitgaur.is-a.dev/#website",
+            "url": "https://harshitgaur.is-a.dev/",
+            "name": "Harshit Gaur — Portfolio",
+            "description": "Portfolio of Harshit Gaur — computer vision, geospatial AI, full-stack software, and embedded robotics.",
+            "publisher": {
+              "@id": "https://harshitgaur.is-a.dev/#person"
+            },
+            "inLanguage": "en"
+          }
         ]
       }
     </script>

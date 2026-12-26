@@ -40,8 +40,8 @@ export function ParticleBackground({ className = '', densityScale = 1 }: Particl
     paletteRef.current = isLight
       ? {
           particleRgb: '42, 26, 18',
-          accentStarRgb: '194, 80, 15',
-          lineRgb: '138, 106, 85',
+          accentStarRgb: '178, 69, 9',
+          lineRgb: '111, 83, 64',
           lineBaseAlpha: 0.14,
           grabAlpha: 0.30,
         }

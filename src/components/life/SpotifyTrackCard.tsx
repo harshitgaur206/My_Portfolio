@@ -110,15 +110,9 @@ export function SpotifyTrackCard({
       normalizeSpotifyIframe(host, embedHeight);
     };
 
-    if (isMobile) {
-      // Standard responsive iframe avoids Spotify IFrame API's narrow-viewport sizing/scrollbar bugs on mobile WebKit/Chrome
-      renderFallbackIframe();
-      return () => {
-        cancelled = true;
-        mo.disconnect();
-      };
-    }
-
+    // Use Spotify Embed IFrame API on BOTH mobile and desktop so only one song plays at a time
+    // and the Now Playing disc card can pause, resume, seek, and skip tracks reliably on phones too.
+    // normalizeSpotifyIframe forces compact 80px height & scrolling="no" to prevent narrow-screen clipping.
     loadSpotifyIframeApi()
       .then((api) => {
         if (cancelled) return;

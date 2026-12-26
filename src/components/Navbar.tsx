@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Download, Github, Linkedin, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { NAV_LINKS, SITE } from '../content/site';
+import { SITE } from '../content/site';
 import { ThemeToggle } from './ThemeToggle';
+import { prefetchRoute } from '../lib/routePrefetch';
 
 function PillBrackets({ show }: { show: boolean }) {
   return (
@@ -25,6 +26,9 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const openedByKeyboardRef = useRef(false);
+  const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -42,11 +46,23 @@ export function Navbar() {
     if (!menuOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    // Move focus to first nav link only when opened via keyboard so mouse/tap doesn't show a jarring outline box
+    const focusTimer = openedByKeyboardRef.current
+      ? window.setTimeout(() => {
+          firstMobileLinkRef.current?.focus();
+        }, 60)
+      : undefined;
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuToggleRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      if (focusTimer) window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
@@ -55,7 +71,14 @@ export function Navbar() {
   const isRouteActive = (to: string) =>
     to === '/' ? location.pathname === '/' : location.pathname === to || location.pathname.startsWith(`${to}/`);
 
-  const desktopLinks = [{ label: 'Home', to: '/' }, ...NAV_LINKS, { label: 'Resume', to: '/resume' }];
+  const desktopLinks = [
+    { label: 'Home', to: '/' },
+    { label: 'About', to: '/about' },
+    { label: 'Projects', to: '/projects' },
+    { label: 'Resume', to: '/resume' },
+    { label: 'Contact', to: '/contact' },
+    { label: 'Me', to: '/life' },
+  ];
 
   return (
     <>
@@ -81,7 +104,6 @@ export function Navbar() {
           >
             <span className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line-strong bg-surface shadow-[0_2px_10px_-4px_rgba(0,0,0,0.14)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-accent group-hover:bg-accent-soft sm:h-10 sm:w-10">
               <svg viewBox="0 0 36 36" className="h-5 w-5 sm:h-[22px] sm:w-[22px]" fill="none" aria-hidden="true">
-                {/* Clean geometric H */}
                 <path
                   d="M7 9V27M16.5 9V27M7 18H16.5"
                   stroke="currentColor"
@@ -90,7 +112,6 @@ export function Navbar() {
                   strokeLinejoin="round"
                   className="text-ink transition-colors duration-200 group-hover:text-accent"
                 />
-                {/* Clean geometric G */}
                 <path
                   d="M29 12.2C27.9 10.2 26 9 23.7 9C20.2 9 18 12.4 18 18C18 23.6 20.2 27 23.9 27C26.7 27 29 25 29 21.8V18.8H24.6"
                   stroke="currentColor"
@@ -99,7 +120,6 @@ export function Navbar() {
                   strokeLinejoin="round"
                   className="text-ink transition-colors duration-200 group-hover:text-accent"
                 />
-                {/* Tiny signature dot */}
                 <circle cx="30" cy="27" r="1.9" fill="var(--accent)" />
               </svg>
             </span>
@@ -130,14 +150,19 @@ export function Navbar() {
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    onMouseEnter={() => setHoveredPath(item.to)}
-                    onFocus={() => setHoveredPath(item.to)}
+                    onMouseEnter={() => {
+                      setHoveredPath(item.to);
+                      prefetchRoute(item.to);
+                    }}
+                    onFocus={() => {
+                      setHoveredPath(item.to);
+                      prefetchRoute(item.to);
+                    }}
                     onBlur={() => setHoveredPath(null)}
                     className={`group relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors xl:px-3.5 ${
                       active ? 'text-bg' : 'text-muted hover:text-ink'
                     }`}
                   >
-                    {/* Smoothly gliding inverted pill for the active route */}
                     {active && (
                       <motion.span
                         layoutId="active-nav-pill"
@@ -147,7 +172,6 @@ export function Navbar() {
                       />
                     )}
 
-                    {/* Viewfinder corner brackets on active or hovered/focused link */}
                     <PillBrackets show={hovered || (active && hoveredPath === null)} />
 
                     {active && (
@@ -170,8 +194,12 @@ export function Navbar() {
           <div className="flex items-center gap-2 lg:hidden">
             <ThemeToggle compact />
             <button
+              ref={menuToggleRef}
               type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={(e) => {
+                openedByKeyboardRef.current = e.detail === 0;
+                setMenuOpen((prev) => !prev);
+              }}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -189,26 +217,30 @@ export function Navbar() {
           <motion.nav
             id="mobile-menu"
             aria-label="Mobile navigation"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-bg/98 px-6 pt-24 pb-10 backdrop-blur-xl lg:hidden"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            style={{ backgroundColor: 'var(--bg)' }}
+            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto px-5 pt-22 pb-8 lg:hidden"
           >
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5 sm:gap-2">
               {desktopLinks.map((item, idx) => {
                 const active = isRouteActive(item.to);
                 return (
                   <motion.div
                     key={item.to}
-                    initial={{ opacity: 0, y: 12 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, delay: idx * 0.03 }}
+                    transition={{ duration: 0.2, delay: idx * 0.03 }}
                   >
                     <Link
+                      ref={idx === 0 ? firstMobileLinkRef : undefined}
                       to={item.to}
-                      className={`flex items-center justify-between border-b border-line py-3 font-display text-3xl font-semibold tracking-tight ${
-                        active ? 'text-accent' : 'text-ink'
+                      onClick={() => setMenuOpen(false)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex min-h-[50px] items-center justify-between rounded-lg border-b border-line px-1 py-2.5 font-display text-2xl font-semibold tracking-tight transition-colors focus-visible:bg-accent-soft focus-visible:outline-none sm:text-3xl ${
+                        active ? 'text-accent' : 'text-ink hover:text-accent'
                       }`}
                     >
                       <span>{item.label}</span>
@@ -223,14 +255,59 @@ export function Navbar() {
               })}
             </div>
 
-            <div className="flex flex-col gap-2 pt-6 font-mono text-xs uppercase tracking-[0.08em] text-muted">
-              <span>{SITE.location}</span>
-              <a
-                href={`mailto:${SITE.email}`}
-                className="text-accent underline decoration-accent/40 underline-offset-4"
-              >
-                {SITE.email}
-              </a>
+            <div className="mt-8 space-y-5 border-t border-line pt-6">
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href={SITE.resumePath}
+                  download={SITE.resumeFileName}
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download Resume</span>
+                </a>
+                <Link
+                  to="/contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-accent-border hover:text-accent"
+                >
+                  <span>Say hi</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col gap-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                  <span>{SITE.location}</span>
+                  <a
+                    href={`mailto:${SITE.email}`}
+                    className="normal-case tracking-normal text-accent underline decoration-accent/40 underline-offset-4"
+                  >
+                    {SITE.email}
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <a
+                    href={SITE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <Github className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={SITE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition-colors hover:border-star hover:text-star"
+                  >
+                    <Linkedin className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
             </div>
           </motion.nav>
         )}

@@ -248,7 +248,7 @@ export function MultilingualGlitchName() {
       {/* Fixed stacked height prevents layout shift across Latin, Devanagari, Urdu, CJK & Cyrillic */}
       <h1
         aria-label="Harshit Gaur"
-        className="flex min-h-[1.86em] flex-col justify-center overflow-visible font-display text-[clamp(3.65rem,15.5vw,8.1rem)] leading-[0.94] font-bold tracking-[-0.04em] text-ink sm:min-h-[1.92em] sm:text-[clamp(3.8rem,8.6vw,8.1rem)]"
+        className="flex min-h-[1.82em] flex-col justify-center overflow-visible font-display text-[clamp(3.55rem,18.5vw,8.1rem)] leading-[0.9] font-bold tracking-[-0.045em] text-ink sm:min-h-[1.92em] sm:text-[clamp(4.1rem,8.6vw,8.1rem)]"
       >
         <span
           className="glitch-stage flex w-fit flex-col"

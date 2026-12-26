@@ -5,7 +5,6 @@ import {
   motion,
   useInView,
   useMotionValue,
-  useScroll,
   useSpring,
   useTransform,
 } from 'framer-motion';
@@ -21,6 +20,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileText,
   GraduationCap,
   Mail,
   MapPin,
@@ -37,11 +37,11 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 type RoleLens = 'All' | 'AI/ML' | 'Web' | 'Hardware';
 type SkillFilter = 'All' | SkillLevel;
 
-const LENS_OPTIONS: { id: RoleLens; label: string }[] = [
-  { id: 'All', label: 'All Roles' },
-  { id: 'AI/ML', label: 'AI / ML' },
-  { id: 'Web', label: 'Full-Stack' },
-  { id: 'Hardware', label: 'Robotics / HW' },
+const LENS_OPTIONS: { id: RoleLens; label: string; shortLabel: string }[] = [
+  { id: 'All', label: 'All Roles', shortLabel: 'All' },
+  { id: 'AI/ML', label: 'AI / ML', shortLabel: 'AI/ML' },
+  { id: 'Web', label: 'Full-Stack', shortLabel: 'Web' },
+  { id: 'Hardware', label: 'Robotics / HW', shortLabel: 'HW' },
 ];
 
 const SKILL_LEVEL_FILTERS: { id: SkillFilter; label: string }[] = [
@@ -105,9 +105,12 @@ const EXPERIENCE_TAGS: Record<string, RoleLens[]> = {
 
 const SKILL_GROUP_LENS: Record<string, RoleLens[]> = {
   programming: ['All', 'AI/ML', 'Web', 'Hardware'],
-  'ai-data': ['AI/ML'],
-  'web-backend': ['Web'],
-  'hardware-tools': ['Hardware'],
+  frontend: ['Web'],
+  'backend-db': ['Web', 'AI/ML'],
+  'ai-ml': ['AI/ML'],
+  'computer-vision': ['AI/ML'],
+  'robotics-iot': ['Hardware'],
+  tools: ['All', 'AI/ML', 'Web', 'Hardware'],
 };
 
 const LEADERSHIP_TAGS: Record<string, string> = {
@@ -129,7 +132,7 @@ function CountUpMetric({
   suffix?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const inView = useInView(ref, { once: true, amount: 'some' });
   const [display, setDisplay] = useState(0);
 
   useEffect(() => {
@@ -213,7 +216,7 @@ function SpotlightCard({
       id={id}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -256,7 +259,7 @@ const LEVEL_WIDTH: Record<SkillLevel, string> = {
   Learning: '38%',
 };
 
-/** Clean skill group card with slim horizontal line marks (no project links) */
+/** Clean skill group card with slim horizontal line marks (restored line view) */
 function InteractiveSkillGroupCard({
   group,
   groupMatch,
@@ -272,7 +275,7 @@ function InteractiveSkillGroupCard({
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.32, delay }}
       whileHover={groupMatch ? { y: -4 } : undefined}
       className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 transition-all duration-300 sm:p-5 ${
@@ -305,7 +308,7 @@ function InteractiveSkillGroupCard({
                   <motion.div
                     initial={{ scaleX: 0 }}
                     whileInView={{ scaleX: 1 }}
-                    viewport={{ once: true }}
+                    viewport={{ once: true, amount: 'some' }}
                     transition={{ duration: 0.6, delay: delay + 0.08, ease: [0.22, 1, 0.36, 1] }}
                     style={{ width: LEVEL_WIDTH[skill.level], transformOrigin: 'left' }}
                     className={`h-full rounded-full ${LEVEL_DOT[skill.level]}`}
@@ -331,13 +334,8 @@ export function ResumePage() {
   const [expandedExp, setExpandedExp] = useState<Record<string, boolean>>({});
   const [activeEduId, setActiveEduId] = useState<string>('');
   const [copiedEmail, setCopiedEmail] = useState(false);
-
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 34,
-    restDelta: 0.001,
-  });
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
+  const [pdfLoaded, setPdfLoaded] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
@@ -379,13 +377,6 @@ export function ResumePage() {
 
   return (
     <div className="relative bg-bg pt-22 pb-20 sm:pt-24 sm:pb-24 md:pt-32">
-      {/* Scroll-linked top reading progress bar (positioned cleanly below fixed navbar) */}
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX: smoothProgress }}
-        className="fixed inset-x-0 top-16 z-40 h-[2.5px] origin-left bg-gradient-to-r from-accent via-highlight to-star md:top-[76px]"
-      />
-
       {/* Subtle architectural dot grid faded behind the masthead */}
       <div
         aria-hidden="true"
@@ -431,8 +422,8 @@ export function ResumePage() {
                     transition={{ duration: 0.4, delay: 0.15 }}
                     className="inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-accent sm:px-3.5 sm:text-[10px]"
                   >
-                    <span className="relative flex h-2 w-2 shrink-0">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-65" />
+                    <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-65 motion-safe:animate-ping" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
                     </span>
                     <span>Open for SWE &amp; AI Internships</span>
@@ -646,7 +637,7 @@ export function ResumePage() {
           className="sticky top-[66px] z-30 mb-6 flex flex-col gap-2 rounded-[20px] border border-line-strong bg-surface/90 p-2 backdrop-blur-xl sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:rounded-full sm:px-3 md:top-[78px]"
           style={{ boxShadow: 'var(--shadow-card)' }}
         >
-          <div className="hidden items-center gap-1 xl:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {QUICK_SECTIONS.map((s) => (
               <button
                 key={s.id}
@@ -659,8 +650,8 @@ export function ResumePage() {
             ))}
           </div>
 
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
-            <span className="mr-0.5 inline-flex shrink-0 items-center gap-1 pl-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+          <div className="grid w-full grid-cols-4 items-center gap-1 sm:flex sm:w-auto sm:gap-1.5">
+            <span className="mr-0.5 hidden shrink-0 items-center gap-1 pl-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted sm:inline-flex">
               <Sparkles className="h-3 w-3 text-accent" />
               <span>Lens</span>
             </span>
@@ -670,9 +661,11 @@ export function ResumePage() {
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={active}
+                  aria-label={opt.label}
                   onClick={() => setLens(opt.id)}
-                  className={`relative shrink-0 rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors sm:py-1 ${
-                    active ? 'text-accent' : 'text-muted hover:text-ink'
+                  className={`relative min-h-[34px] rounded-full px-2 py-1.5 text-center font-mono text-[10px] uppercase tracking-[0.05em] transition-colors sm:shrink-0 sm:px-3 sm:py-1 sm:tracking-[0.06em] ${
+                    active ? 'font-semibold text-accent' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {active && (
@@ -682,7 +675,8 @@ export function ResumePage() {
                       className="absolute inset-0 rounded-full border border-accent-border bg-accent-soft"
                     />
                   )}
-                  <span className="relative z-10 whitespace-nowrap">{opt.label}</span>
+                  <span aria-hidden="true" className="relative z-10 whitespace-nowrap sm:hidden">{opt.shortLabel}</span>
+                  <span className="relative z-10 hidden whitespace-nowrap sm:inline">{opt.label}</span>
                 </button>
               );
             })}
@@ -730,7 +724,7 @@ export function ResumePage() {
                       aria-hidden="true"
                       initial={{ scaleY: 0 }}
                       whileInView={{ scaleY: 1 }}
-                      viewport={{ once: true, amount: 0.2 }}
+                      viewport={{ once: true, amount: 'some' }}
                       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                       className="absolute top-5 bottom-5 left-[6px] w-[1.5px] origin-top rounded-full bg-gradient-to-b from-accent via-star to-line sm:left-[7px]"
                     />
@@ -746,7 +740,7 @@ export function ResumePage() {
                           layout
                           initial={{ opacity: 0, x: -10 }}
                           whileInView={{ opacity: 1, x: 0 }}
-                          viewport={{ once: true }}
+                          viewport={{ once: true, amount: 'some' }}
                           transition={{ duration: 0.38, delay: idx * 0.08 }}
                           className={`relative transition-opacity duration-300 ${isMatch ? 'opacity-100' : 'opacity-40'}`}
                         >
@@ -767,6 +761,7 @@ export function ResumePage() {
                           >
                             <button
                               type="button"
+                              aria-expanded={isOpen}
                               onClick={() => toggleExp(item.org)}
                               className="flex w-full items-start justify-between gap-3 p-4 text-left sm:gap-4 sm:p-5"
                             >
@@ -856,7 +851,7 @@ export function ResumePage() {
                       aria-hidden="true"
                       initial={{ scaleY: 0 }}
                       whileInView={{ scaleY: 1 }}
-                      viewport={{ once: true, amount: 0.2 }}
+                      viewport={{ once: true, amount: 'some' }}
                       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                       className="absolute top-3 bottom-3 left-[6px] w-[1.5px] origin-top rounded-full bg-gradient-to-b from-star via-accent to-line sm:left-[7px]"
                     />
@@ -868,7 +863,7 @@ export function ResumePage() {
                           key={edu.id}
                           initial={{ opacity: 0, x: -10 }}
                           whileInView={{ opacity: 1, x: 0 }}
-                          viewport={{ once: true }}
+                          viewport={{ once: true, amount: 'some' }}
                           transition={{ duration: 0.34, delay: idx * 0.08 }}
                           className="relative"
                         >
@@ -880,6 +875,7 @@ export function ResumePage() {
                           />
                           <button
                             type="button"
+                            aria-expanded={open}
                             onClick={() => setActiveEduId(open ? '' : edu.id)}
                             className={`w-full rounded-2xl border p-4 text-left transition-all ${
                               open
@@ -960,16 +956,17 @@ export function ResumePage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-full border border-line bg-surface-soft p-1">
+                  <div className="w-full sm:w-auto">
+                    <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface-soft p-1 sm:inline-flex sm:flex-nowrap sm:items-center sm:rounded-full">
                       {SKILL_LEVEL_FILTERS.map((f) => {
                         const active = skillFilter === f.id;
                         return (
                           <button
                             key={f.id}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => setSkillFilter(f.id)}
-                            className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.06em] transition-colors ${
+                            className={`relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.06em] transition-colors sm:py-1 ${
                               active ? 'text-accent-ink' : 'text-muted hover:text-ink'
                             }`}
                           >
@@ -991,7 +988,7 @@ export function ResumePage() {
                   </div>
                 </div>
 
-                <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                   {SKILL_GROUPS.map((group, gIdx) => {
                     const groupMatch =
                       lens === 'All' || (SKILL_GROUP_LENS[group.id]?.includes(lens) ?? false);
@@ -1042,7 +1039,7 @@ export function ResumePage() {
                         layout
                         initial={{ opacity: 0, y: 16 }}
                         whileInView={{ opacity: isMatch ? 1 : 0.4, y: 0 }}
-                        viewport={{ once: true }}
+                        viewport={{ once: true, amount: 'some' }}
                         transition={{
                           duration: 0.3,
                           delay: pIdx * 0.04,
@@ -1122,7 +1119,7 @@ export function ResumePage() {
                         key={lead.org}
                         initial={{ opacity: 0, y: 12 }}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
+                        viewport={{ once: true, amount: 'some' }}
                         transition={{ duration: 0.3, delay: lIdx * 0.06 }}
                         whileHover={{ y: -4, scale: 1.01 }}
                         className="group/lead relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface-soft/65 p-4 transition-colors hover:border-accent-border hover:bg-surface-soft sm:p-4.5"
@@ -1165,11 +1162,141 @@ export function ResumePage() {
                 </div>
               </SpotlightCard>
 
+              {/* EMBEDDED PDF PREVIEW (collapsible, independent of Download / Open PDF links) */}
+              <SpotlightCard id="resume-pdf" className="p-5 sm:p-7" delay={0.04} tilt={false}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent">
+                      <FileText className="h-4.5 w-4.5" />
+                    </span>
+                    <div>
+                      <h2 className="font-display text-lg font-bold leading-tight text-ink sm:text-xl">
+                        PDF Resume Preview
+                      </h2>
+                      <p className="text-xs text-muted">
+                        Optional embedded preview · download always works independently
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      aria-expanded={pdfPreviewOpen}
+                      aria-controls="resume-pdf-frame"
+                      onClick={() => {
+                        setPdfPreviewOpen((prev) => {
+                          if (!prev) setPdfLoaded(false);
+                          return !prev;
+                        });
+                      }}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-4 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.07em] text-accent transition-colors hover:bg-accent hover:text-accent-ink"
+                    >
+                      <span>{pdfPreviewOpen ? 'Hide preview' : 'Preview PDF'}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          pdfPreviewOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {pdfPreviewOpen && (
+                    <motion.div
+                      id="resume-pdf-frame"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="relative mt-5 overflow-hidden rounded-2xl border border-line bg-surface-soft">
+                        {!pdfLoaded && (
+                          <div
+                            role="status"
+                            aria-live="polite"
+                            className="flex h-36 items-center justify-center gap-2.5 text-xs text-muted sm:absolute sm:inset-0 sm:h-auto"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="h-4 w-4 rounded-full border-2 border-line-strong border-t-accent motion-safe:animate-spin"
+                            />
+                            <span className="font-mono text-[10.5px] uppercase tracking-[0.08em]">
+                              Loading PDF preview…
+                            </span>
+                          </div>
+                        )}
+                        <object
+                          data={`${SITE.resumePath}#view=FitH`}
+                          type="application/pdf"
+                          aria-label="Embedded resume PDF preview for Harshit Gaur"
+                          onLoad={() => setPdfLoaded(true)}
+                          className="relative z-10 hidden h-[72svh] w-full bg-bg sm:block"
+                        >
+                          <div className="flex flex-col items-center justify-center gap-3 p-8 text-center">
+                            <p className="text-sm text-muted">
+                              Your browser couldn&apos;t render the embedded PDF preview.
+                            </p>
+                            <div className="flex flex-wrap justify-center gap-2.5">
+                              <a
+                                href={SITE.resumePath}
+                                download={SITE.resumeFileName}
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-ink"
+                              >
+                                <Download className="h-4 w-4" />
+                                <span>Download PDF</span>
+                              </a>
+                              <a
+                                href={SITE.resumePath}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-2 text-sm font-medium text-ink"
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                                <span>Open in new tab</span>
+                              </a>
+                            </div>
+                          </div>
+                        </object>
+
+                        {/* Compact mobile-friendly fallback (many mobile browsers do not embed PDFs inline) */}
+                        <div className="relative z-10 flex flex-col items-center gap-3 p-6 text-center sm:hidden">
+                          <p className="text-sm leading-relaxed text-muted">
+                            Mobile browsers handle standalone PDFs much more smoothly than inline embeds.
+                          </p>
+                          <div className="flex w-full flex-col gap-2.5">
+                            <a
+                              href={SITE.resumePath}
+                              download={SITE.resumeFileName}
+                              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink"
+                            >
+                              <Download className="h-4 w-4" />
+                              <span>Download PDF</span>
+                            </a>
+                            <a
+                              href={SITE.resumePath}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-ink"
+                            >
+                              <ExternalLink className="h-4 w-4" />
+                              <span>Open PDF</span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </SpotlightCard>
+
               {/* RECRUITER CLOSING CTA */}
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="relative overflow-hidden rounded-[24px] border border-accent-border/70 bg-surface p-6 sm:rounded-[28px] sm:p-9"
                 style={{ boxShadow: 'var(--shadow-card)' }}

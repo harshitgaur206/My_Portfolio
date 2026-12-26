@@ -2315,9 +2315,9 @@ export function LadakhBikeGame() {
   return (
     <div className="relative w-full">
       {/* Minimal Floating HUD Telemetry Row */}
-      <div className="container-star mb-2 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.09em]">
-        <div className="flex items-center gap-2">
-          <Mountain className="h-3.5 w-3.5 text-star" />
+      <div className="container-star mb-2.5 flex flex-col gap-2 font-mono text-[10px] uppercase tracking-[0.09em] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Mountain className="h-3.5 w-3.5 shrink-0 text-star" />
           <span className="font-semibold text-ink">{milestoneBanner}</span>
           <span
             className={`rounded-full border px-2 py-0.5 text-[9px] tracking-[0.08em] transition ${
@@ -2326,56 +2326,61 @@ export function LadakhBikeGame() {
                 : 'border-accent-border bg-accent-soft text-accent'
             }`}
           >
-            {autopilot ? 'Auto · Hover to ride' : 'You’re riding · Hold Space / Click'}
+            <span className="sm:hidden">{autopilot ? 'Auto · Tap to ride' : 'Riding · Tap to jump'}</span>
+            <span className="hidden sm:inline">{autopilot ? 'Auto · Hover to ride' : 'You’re riding · Hold Space / Click'}</span>
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <span className="text-muted tabular-nums">
-            Alt <strong className="ml-1 text-accent">{altitude.toLocaleString()}m</strong>
-          </span>
-          <span className="text-muted tabular-nums">
-            Dist <strong className="ml-1 text-ink">{distanceKm.toFixed(2)} km</strong>
-          </span>
-          <span className="text-muted tabular-nums">
-            Score <strong className="ml-1 text-star">{score}</strong>
-          </span>
-          {bestScore > 0 && (
-            <span className="hidden items-center gap-1 text-star tabular-nums sm:inline-flex">
-              <Award className="h-3.5 w-3.5" />
-              <span>Best {bestScore}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <span className="text-muted tabular-nums">
+              Alt <strong className="ml-1 text-accent">{altitude.toLocaleString()}m</strong>
             </span>
-          )}
-          <button
-            type="button"
-            onClick={() => setShowRules((v) => !v)}
-            aria-expanded={showRules}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 transition ${
-              showRules
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-line bg-surface/70 text-muted hover:border-accent hover:text-ink'
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>Rules</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            disabled={phase !== 'playing'}
-            aria-label={paused ? 'Resume game' : 'Pause game'}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface/70 text-muted transition hover:border-accent hover:text-ink disabled:opacity-40"
-          >
-            {paused ? <Play className="h-3.5 w-3.5 text-accent" /> : <Pause className="h-3.5 w-3.5" />}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSoundOn((s) => !s)}
-            aria-label={soundOn ? 'Mute game audio' : 'Enable game audio'}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface/70 text-muted transition hover:border-accent hover:text-ink"
-          >
-            {soundOn ? <Volume2 className="h-3.5 w-3.5 text-accent" /> : <VolumeX className="h-3.5 w-3.5" />}
-          </button>
+            <span className="text-muted tabular-nums">
+              Dist <strong className="ml-1 text-ink">{distanceKm.toFixed(2)} km</strong>
+            </span>
+            <span className="text-muted tabular-nums">
+              Score <strong className="ml-1 text-star">{score}</strong>
+            </span>
+            {bestScore > 0 && (
+              <span className="hidden items-center gap-1 text-star tabular-nums sm:inline-flex">
+                <Award className="h-3.5 w-3.5" />
+                <span>Best {bestScore}</span>
+              </span>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowRules((v) => !v)}
+              aria-expanded={showRules}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 transition sm:h-7 ${
+                showRules
+                  ? 'border-accent bg-accent-soft text-accent'
+                  : 'border-line bg-surface/70 text-muted hover:border-accent hover:text-ink'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Rules</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? 'Resume game' : 'Pause game'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface/70 text-muted transition hover:border-accent hover:text-ink disabled:opacity-40 sm:h-7 sm:w-7"
+            >
+              {paused ? <Play className="h-3.5 w-3.5 text-accent" /> : <Pause className="h-3.5 w-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSoundOn((s) => !s)}
+              aria-label={soundOn ? 'Mute game audio' : 'Enable game audio'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface/70 text-muted transition hover:border-accent hover:text-ink sm:h-7 sm:w-7"
+            >
+              {soundOn ? <Volume2 className="h-3.5 w-3.5 text-accent" /> : <VolumeX className="h-3.5 w-3.5" />}
+            </button>
+          </div>
         </div>
       </div>
 

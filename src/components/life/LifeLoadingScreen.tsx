@@ -116,9 +116,18 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
       }
     };
 
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setVisible(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      window.removeEventListener('keydown', onKey);
       window.cancelAnimationFrame(rafId);
       if (exitTimer) window.clearTimeout(exitTimer);
       if (pulseTimer) window.clearTimeout(pulseTimer);
@@ -139,11 +148,12 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
           key="life-loader"
           role="status"
           aria-live="polite"
-          aria-label="Loading Life apart from work"
+          aria-label="Loading Life apart from work. Click or press Escape to skip."
+          onClick={() => setVisible(false)}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.05 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[80] flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-bg px-5 text-center"
+          className="fixed inset-0 z-[80] flex min-h-[100svh] cursor-pointer flex-col items-center justify-center overflow-hidden bg-bg px-5 text-center"
         >
           {/* Ambient drifting multilingual glyph matrix (matches About astrolabe scene) */}
           <SubtleGlyphMatrix />
@@ -314,7 +324,7 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
                     : { opacity: 0, x: 0 }
                 }
                 transition={{ duration: 0.32, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-0 font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-star select-none sm:text-5xl md:text-[3.5rem]"
+                className="pointer-events-none absolute inset-0 font-display text-[1.9rem] font-bold leading-[1.08] tracking-tight text-star select-none sm:text-5xl md:text-[3.5rem]"
                 style={{ clipPath: 'inset(18% 0 46% 0)' }}
               >
                 {TARGET_HEADING}
@@ -328,7 +338,7 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
                     : { opacity: 0, x: 0 }
                 }
                 transition={{ duration: 0.32, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-0 font-display text-[2.1rem] font-bold leading-[1.08] tracking-tight text-accent select-none sm:text-5xl md:text-[3.5rem]"
+                className="pointer-events-none absolute inset-0 font-display text-[1.9rem] font-bold leading-[1.08] tracking-tight text-accent select-none sm:text-5xl md:text-[3.5rem]"
                 style={{ clipPath: 'inset(54% 0 14% 0)' }}
               >
                 {TARGET_HEADING}
@@ -361,6 +371,9 @@ export function LifeLoadingScreen({ onComplete }: LifeLoadingScreenProps) {
               </div>
               <span className="font-mono text-[10.5px] tracking-[0.12em] text-muted tabular-nums">
                 {String(progress).padStart(3, '0')}%
+              </span>
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted/70">
+                Tap anywhere to skip
               </span>
             </div>
           </div>

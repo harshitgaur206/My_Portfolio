@@ -932,12 +932,12 @@ export function InteractiveEarthGlobe() {
 
   return (
     /* Boxless open composition: pure floating particle globe directly on the page background! */
-    <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+    <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
       {/* Pure Floating 3D Interactive Particle Globe (ZERO box/border/surface!) */}
-      <div className="relative lg:col-span-7">
+      <div className="relative min-w-0 lg:col-span-7">
         <div
           ref={stageRef}
-          className="relative mx-auto aspect-square max-h-[370px] w-full cursor-grab active:cursor-grabbing sm:max-h-[460px] lg:max-h-[540px]"
+          className="relative mx-auto aspect-square w-full max-w-[320px] cursor-grab active:cursor-grabbing sm:max-w-[440px] lg:max-w-[540px]"
         >
           <canvas
             ref={canvasRef}
@@ -947,13 +947,14 @@ export function InteractiveEarthGlobe() {
         </div>
 
         {/* Minimal airy inline controls floating beneath the globe */}
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.09em] text-muted">
-          <span>Move cursor to scatter dots · Drag to spin · Tap for ripple</span>
-          <span className="h-3 w-[1px] bg-line-strong" />
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted">
+          <span className="sm:hidden">Drag to spin · Tap a pin</span>
+          <span className="hidden sm:inline">Move cursor to scatter dots · Drag to spin · Tap for ripple</span>
+          <span className="hidden h-3 w-[1px] bg-line-strong sm:inline-block" />
           <button
             type="button"
             onClick={() => setAutoSpin((s) => !s)}
-            className={`inline-flex items-center gap-1 transition hover:text-accent ${
+            className={`inline-flex min-h-[28px] items-center gap-1 transition hover:text-accent ${
               autoSpin ? 'text-accent' : 'text-muted'
             }`}
           >
@@ -963,7 +964,7 @@ export function InteractiveEarthGlobe() {
           <button
             type="button"
             onClick={() => setShowArcs((v) => !v)}
-            className={`inline-flex items-center gap-1 transition hover:text-accent ${
+            className={`inline-flex min-h-[28px] items-center gap-1 transition hover:text-accent ${
               showArcs ? 'text-accent' : 'text-muted'
             }`}
           >
@@ -974,7 +975,7 @@ export function InteractiveEarthGlobe() {
       </div>
 
       {/* Right Interactive Boarding-Pass & Wishlist Stamp Board */}
-      <div className="flex flex-col gap-5 lg:col-span-5">
+      <div className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:col-span-5">
         {/* Featured Aligarh Home Base Milestone Banner */}
         <button
           type="button"
@@ -1009,11 +1010,11 @@ export function InteractiveEarthGlobe() {
           </span>
         </button>
 
-        {/* Interactive Region Filter Strip */}
+        {/* Interactive Region Filter Strip (wraps cleanly on mobile — zero clipping!) */}
         <div
           role="group"
           aria-label="Filter wishlist destinations by region"
-          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+          className="flex flex-wrap items-center gap-1.5"
         >
           {REGION_FILTERS.map((region) => {
             const active = regionFilter === region;

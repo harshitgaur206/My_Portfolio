@@ -69,9 +69,9 @@ export function Interactive3DOrb({ className = '', onUnlockChange, ambientOnly =
     paletteRef.current = isLight
       ? {
           inkRgb: '42, 26, 18',
-          accentRgb: '194, 80, 15',
-          starRgb: '138, 106, 85',
-          glowColor: 'rgba(194, 80, 15, 0.10)',
+          accentRgb: '178, 69, 9',
+          starRgb: '111, 83, 64',
+          glowColor: 'rgba(178, 69, 9, 0.10)',
         }
       : {
           inkRgb: '228, 239, 236',
@@ -459,8 +459,12 @@ export function Interactive3DOrb({ className = '', onUnlockChange, ambientOnly =
         {!ambientOnly && (
           <button
           type="button"
-          onClick={() => setUnlocked((prev) => !prev)}
-          aria-label="Unlock portrait"
+          onClick={(e) => {
+            e.stopPropagation();
+            setUnlocked((prev) => !prev);
+          }}
+          aria-pressed={unlocked}
+          aria-label={unlocked ? 'Lock portrait orb' : 'Unlock portrait'}
           className={`group/lock absolute z-10 flex h-16 w-16 items-center justify-center rounded-full transition-all duration-300 ${
             nearLock ? 'scale-110' : 'scale-100 hover:scale-105'
           }`}

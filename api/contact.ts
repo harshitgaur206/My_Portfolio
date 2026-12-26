@@ -27,7 +27,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BLOCKED_ACK_LOCAL_PARTS = /^(no[-_.]?reply|mailer[-_.]?daemon|postmaster|bounce|bounces|abuse|donotreply)$/i;
 const DEFAULT_FROM = 'Harshit Portfolio <onboarding@resend.dev>';
 const DEFAULT_TO = 'hgaur9368@gmail.com';
-const SITE_URL = 'https://harshitgaur.vercel.app';
+const SITE_URL = 'https://harshitgaur.is-a.dev';
 
 const ALLOWED_CATEGORIES = new Set([
   'Internship / Role',
@@ -45,6 +45,9 @@ const MAX_SUBMISSIONS_PER_IP_PER_HOUR = 5;
 const MAX_ACKS_PER_IP_PER_HOUR = 2;
 const MAX_ACKS_GLOBAL_PER_HOUR = 15;
 const MAX_ACKS_GLOBAL_PER_DAY = 50;
+const RESEND_TIMEOUT_MS = 8000;
+
+let schemaReadyPromise: Promise<void> | null = null;
 
 function getEnv(name: string): string | undefined {
   const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
@@ -59,18 +62,45 @@ function getHeader(req: VercelReq, name: string): string {
   return raw ?? '';
 }
 
+function normalizeHost(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim().toLowerCase();
+  if (!trimmed) return null;
+  try {
+    return new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`).hostname;
+  } catch {
+    return null;
+  }
+}
+
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return true; // Non-browser curl/health requests
   try {
     const { hostname, protocol } = new URL(origin);
     if (protocol !== 'https:' && protocol !== 'http:') return false;
-    return (
-      hostname === 'harshitgaur.vercel.app' ||
-      hostname === 'harshitgaur.is-a.dev' ||
-      hostname === 'localhost' ||
-      hostname === '127.0.0.1' ||
-      hostname.endsWith('.vercel.app')
-    );
+    const host = hostname.toLowerCase();
+
+    const allowedHosts = new Set<string>([
+      'harshitgaur.vercel.app',
+      'harshitgaur.is-a.dev',
+      'localhost',
+      '127.0.0.1',
+    ]);
+
+    for (const envKey of ['VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL']) {
+      const h = normalizeHost(getEnv(envKey));
+      if (h) allowedHosts.add(h);
+    }
+
+    const extra = getEnv('ALLOWED_ORIGINS');
+    if (extra) {
+      for (const entry of extra.split(',')) {
+        const h = normalizeHost(entry);
+        if (h) allowedHosts.add(h);
+      }
+    }
+
+    return allowedHosts.has(host);
   } catch {
     return false;
   }
@@ -139,26 +169,34 @@ function parseBody(body: unknown): ContactPayload {
 
 async function ensureContactTable(databaseUrl: string) {
   const sql = neon(databaseUrl);
-  await sql`
-    CREATE TABLE IF NOT EXISTS contact_messages (
-      id BIGSERIAL PRIMARY KEY,
-      name VARCHAR(120) NOT NULL,
-      email VARCHAR(254) NOT NULL,
-      phone VARCHAR(40),
-      category VARCHAR(100) NOT NULL DEFAULT 'General Inquiry',
-      preferred_time VARCHAR(120),
-      message TEXT NOT NULL,
-      ip_hash VARCHAR(64),
-      email_sent BOOLEAN NOT NULL DEFAULT FALSE,
-      ack_sent BOOLEAN NOT NULL DEFAULT FALSE,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
-  // Safe idempotent migration for tables created before anti-spam / auto-reply tracking
-  await sql`ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS ip_hash VARCHAR(64)`;
-  await sql`ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS ack_sent BOOLEAN NOT NULL DEFAULT FALSE`;
-  await sql`CREATE INDEX IF NOT EXISTS idx_contact_messages_email_created_at ON contact_messages (LOWER(email), created_at DESC)`;
-  await sql`CREATE INDEX IF NOT EXISTS idx_contact_messages_ip_hash_created_at ON contact_messages (ip_hash, created_at DESC)`;
+  if (!schemaReadyPromise) {
+    schemaReadyPromise = (async () => {
+      await sql`
+        CREATE TABLE IF NOT EXISTS contact_messages (
+          id BIGSERIAL PRIMARY KEY,
+          name VARCHAR(120) NOT NULL,
+          email VARCHAR(254) NOT NULL,
+          phone VARCHAR(40),
+          category VARCHAR(100) NOT NULL DEFAULT 'General Inquiry',
+          preferred_time VARCHAR(120),
+          message TEXT NOT NULL,
+          ip_hash VARCHAR(64),
+          email_sent BOOLEAN NOT NULL DEFAULT FALSE,
+          ack_sent BOOLEAN NOT NULL DEFAULT FALSE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      // Safe idempotent migration for tables created before anti-spam / auto-reply tracking
+      await sql`ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS ip_hash VARCHAR(64)`;
+      await sql`ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS ack_sent BOOLEAN NOT NULL DEFAULT FALSE`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_contact_messages_email_created_at ON contact_messages (LOWER(email), created_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_contact_messages_ip_hash_created_at ON contact_messages (ip_hash, created_at DESC)`;
+    })().catch((err) => {
+      schemaReadyPromise = null;
+      throw err;
+    });
+  }
+  await schemaReadyPromise;
   return sql;
 }
 
@@ -192,7 +230,8 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
 
   const name = typeof body.name === 'string' ? singleLine(body.name, 120) : '';
   const email = typeof body.email === 'string' ? singleLine(body.email, 254).toLowerCase() : '';
-  const phone = typeof body.phone === 'string' ? singleLine(body.phone, 40) : '';
+  const rawPhone = typeof body.phone === 'string' ? singleLine(body.phone, 40) : '';
+  const phone = rawPhone.replace(/[^\d+\s()\-]/g, '').trim();
   const rawCategory =
     typeof body.category === 'string' ? singleLine(body.category, 100) : 'General Inquiry';
   const category = ALLOWED_CATEGORIES.has(rawCategory) ? rawCategory : 'General Inquiry';
@@ -200,8 +239,8 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     typeof body.preferredTime === 'string' ? singleLine(body.preferredTime, 120) : '';
   const message = typeof body.message === 'string' ? body.message.trim().slice(0, 5000) : '';
 
-  if (!name) {
-    res.status(400).json({ error: 'Please share your full name.' });
+  if (name.length < 2) {
+    res.status(400).json({ error: 'Please share your full name (at least 2 characters).' });
     return;
   }
   if (!email || !EMAIL_RE.test(email)) {
@@ -251,6 +290,20 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
           });
           return;
         }
+      }
+
+      // Short-window idempotent duplicate guard (prevents accidental double sends & rapid replays)
+      const dupRows = (await db`
+        SELECT id
+        FROM contact_messages
+        WHERE LOWER(email) = ${email}
+          AND message = ${message}
+          AND created_at > NOW() - INTERVAL '2 minutes'
+        LIMIT 1
+      `) as Array<{ id: string | number }>;
+      if (dupRows.length > 0) {
+        res.status(200).json({ ok: true, duplicate: true, saved: true, id: dupRows[0].id });
+        return;
       }
 
       const rows = (await db`
@@ -375,6 +428,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
         body: JSON.stringify({
           from,
           to: [to],
@@ -458,6 +512,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
             Authorization: `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
           },
+          signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
           body: JSON.stringify({
             from,
             to: [email],

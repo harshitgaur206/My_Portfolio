@@ -22,6 +22,14 @@ export function SquareScanCursor() {
     let angle = 0;
     let isScanning = false;
     let rafId = 0;
+    let running = false;
+
+    const startLoop = () => {
+      if (!running) {
+        running = true;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
     const onMove = (e: PointerEvent) => {
       target.x = e.clientX;
@@ -43,34 +51,48 @@ export function SquareScanCursor() {
         isScanning = false;
         setScanning(false);
       }
+      startLoop();
     };
 
     const onLeave = () => {
       target.visible = false;
       isScanning = false;
       setScanning(false);
+      if (cursorRef.current) cursorRef.current.style.opacity = '0';
+      running = false;
+      cancelAnimationFrame(rafId);
     };
 
     const tick = () => {
+      if (!target.visible) {
+        running = false;
+        return;
+      }
       smooth.x += (target.x - smooth.x) * 0.22;
       smooth.y += (target.y - smooth.y) * 0.22;
 
       if (cursorRef.current) {
-        if (!target.visible) {
-          cursorRef.current.style.opacity = '0';
+        cursorRef.current.style.opacity = '1';
+        if (isScanning) {
+          angle += (0 - angle) * 0.25;
         } else {
-          cursorRef.current.style.opacity = '1';
-          if (isScanning) {
-            angle += (0 - angle) * 0.25;
-          } else {
-            angle = (angle + 0.6) % 360;
-          }
-          cursorRef.current.style.transform = `translate3d(${smooth.x}px, ${smooth.y}px, 0)`;
-          const box = cursorRef.current.firstElementChild as HTMLElement | null;
-          if (box) {
-            box.style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(1)}deg)`;
-          }
+          angle = (angle + 0.6) % 360;
         }
+        cursorRef.current.style.transform = `translate3d(${smooth.x}px, ${smooth.y}px, 0)`;
+        const box = cursorRef.current.firstElementChild as HTMLElement | null;
+        if (box) {
+          box.style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(1)}deg)`;
+        }
+      }
+
+      const settled =
+        isScanning &&
+        Math.abs(target.x - smooth.x) < 0.2 &&
+        Math.abs(target.y - smooth.y) < 0.2 &&
+        Math.abs(angle) < 0.2;
+      if (settled) {
+        running = false;
+        return;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -78,7 +100,6 @@ export function SquareScanCursor() {
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
-    rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);

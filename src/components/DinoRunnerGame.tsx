@@ -813,20 +813,16 @@ export function DinoRunnerGame() {
   return (
     <div
       ref={wrapperRef}
-      className="pointer-events-none relative mt-5 h-[145px] w-full overflow-hidden max-md:[mask-image:none] max-md:[-webkit-mask-image:none] md:absolute md:inset-y-0 md:right-0 md:z-[1] md:mt-0 md:flex md:h-auto md:w-[68%] md:justify-end"
-      style={{
-        maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 34%, rgba(0,0,0,0.55) 54%, rgba(0,0,0,0) 76%)',
-        WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 34%, rgba(0,0,0,0.55) 54%, rgba(0,0,0,0) 76%)',
-      }}
+      className="dino-fade-mask pointer-events-none relative mt-5 h-[148px] w-full overflow-hidden md:absolute md:inset-y-0 md:right-0 md:z-[1] md:mt-0 md:flex md:h-auto md:w-[68%] md:justify-end"
       aria-hidden="true"
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
 
-      <div className="absolute right-4 bottom-2.5 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.08em] tabular-nums sm:right-6">
+      <div className="absolute top-1.5 right-4 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.08em] tabular-nums sm:right-6 md:top-auto md:bottom-2.5">
         <span className="inline-flex items-center gap-1.5 text-muted">
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              mode === 'manual' ? 'animate-pulse bg-star' : mode === 'gameover' ? 'bg-highlight' : 'bg-accent'
+              mode === 'manual' ? 'motion-safe:animate-pulse bg-star' : mode === 'gameover' ? 'bg-highlight' : 'bg-accent'
             }`}
           />
           <span className="uppercase">

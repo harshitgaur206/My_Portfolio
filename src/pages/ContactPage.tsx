@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Clock, Copy, Mail, Phone, Send, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, Clock, Copy, Github, Linkedin, Mail, Phone, Send, Sparkles } from 'lucide-react';
 import { SITE } from '../content/site';
 import { SectionLabel } from '../components/SectionLabel';
 import { ParticleBackground } from '../components/ParticleBackground';
@@ -37,6 +37,7 @@ export function ContactPage() {
   useDocumentTitle('Contact — Harshit Gaur', 'Get in touch with Harshit Gaur for collaborative projects, ideas, or conversations.');
 
   const detailsRef = useRef<HTMLTextAreaElement>(null);
+  const lastSubmitRef = useRef<{ sig: string; at: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -84,7 +85,7 @@ export function ContactPage() {
 
   const validate = () => {
     const next: typeof errors = {};
-    if (!name.trim()) next.name = 'Please share your full name.';
+    if (name.trim().length < 2) next.name = 'Please share your full name (at least 2 characters).';
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       next.email = 'Please enter a valid email address.';
     }
@@ -97,8 +98,14 @@ export function ContactPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (honeypot) return;
+    if (status === 'sending' || honeypot) return;
     if (!validate()) return;
+
+    const sig = `${email.trim().toLowerCase()}::${details.trim()}`;
+    if (lastSubmitRef.current && lastSubmitRef.current.sig === sig && Date.now() - lastSubmitRef.current.at < 15_000) {
+      setStatus('sent');
+      return;
+    }
 
     setStatus('sending');
     setErrorMessage('');
@@ -153,6 +160,7 @@ export function ContactPage() {
         : {};
 
       if (res.ok && data.ok) {
+        lastSubmitRef.current = { sig, at: Date.now() };
         setStatus('sent');
         resetForm();
         return;
@@ -242,20 +250,20 @@ export function ContactPage() {
       </section>
 
       {/* Main 5-Column Asymmetric Split (3fr Form Card / 2fr Sidebar Stack) */}
-      <div className="container-star mt-12">
-        <div className="grid items-start gap-8 lg:grid-cols-5 lg:gap-10">
+      <div className="container-star mt-8 sm:mt-12">
+        <div className="grid items-start gap-6 sm:gap-8 lg:grid-cols-5 lg:gap-10">
           {/* Left Column (3 cols): Animated Form Card */}
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-3"
+            transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="min-w-0 lg:col-span-3"
           >
             <form
               onSubmit={handleSubmit}
               noValidate
               style={{ boxShadow: 'var(--shadow-card)' }}
-              className="relative overflow-hidden rounded-[24px] border border-line bg-surface p-5 sm:rounded-[28px] sm:p-8"
+              className="relative overflow-hidden rounded-[22px] border border-line bg-surface p-4 sm:rounded-[28px] sm:p-8"
             >
               {/* Animated completion progress bar along top edge */}
               <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-line">
@@ -279,7 +287,7 @@ export function ContactPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.09em] text-accent">
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Direct Message</span>
@@ -290,8 +298,8 @@ export function ContactPage() {
               </div>
 
               {/* Form Fields Grid */}
-              <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                <div>
+              <div className="mt-5 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-5">
+                <div className="min-w-0">
                   <label htmlFor="contact-name" className="mb-1.5 block text-xs font-semibold text-ink">
                     Full Name <span className="text-accent">*</span>
                   </label>
@@ -299,11 +307,18 @@ export function ContactPage() {
                     id="contact-name"
                     type="text"
                     required
+                    autoComplete="name"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                    className="w-full min-w-0 rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
                   />
-                  {errors.name && <p className="mt-1 font-mono text-[11px] text-star">{errors.name}</p>}
+                  {errors.name && (
+                    <p id="contact-name-error" role="alert" className="mt-1 font-mono text-[11px] text-star">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -314,12 +329,19 @@ export function ContactPage() {
                     id="contact-email"
                     type="email"
                     required
+                    autoComplete="email"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                    className="w-full min-w-0 rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
                   />
-                  {errors.email && <p className="mt-1 font-mono text-[11px] text-star">{errors.email}</p>}
+                  {errors.email && (
+                    <p id="contact-email-error" role="alert" className="mt-1 font-mono text-[11px] text-star">
+                      {errors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -329,10 +351,11 @@ export function ContactPage() {
                   <input
                     id="contact-phone"
                     type="tel"
+                    autoComplete="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 93682 42569"
-                    className="w-full rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                    placeholder="+91 98765 43210"
+                    className="w-full min-w-0 rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
                   />
                 </div>
 
@@ -346,7 +369,7 @@ export function ContactPage() {
                     value={preferredTime}
                     onChange={(e) => setPreferredTime(e.target.value)}
                     placeholder="e.g. Weekdays 4 PM – 7 PM IST"
-                    className="w-full rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
+                    className="w-full min-w-0 rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
                   />
                 </div>
 
@@ -358,7 +381,7 @@ export function ContactPage() {
                     id="contact-category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors focus:border-accent focus:outline-none"
+                    className="w-full min-w-0 rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm text-ink transition-colors focus:border-accent focus:outline-none"
                   >
                     {CATEGORIES.map((opt) => (
                       <option key={opt} value={opt}>
@@ -378,13 +401,29 @@ export function ContactPage() {
                     id="contact-details"
                     required
                     rows={3}
+                    maxLength={5000}
+                    aria-invalid={Boolean(errors.details)}
+                    aria-describedby={errors.details ? 'contact-details-error' : 'contact-details-hint'}
                     value={details}
                     onChange={(e) => handleDetailsChange(e.target.value)}
                     placeholder="Describe the role, project scope, timeline, or questions..."
                     style={{ minHeight: '82px' }}
                     className="w-full resize-y overflow-hidden rounded-xl border border-line-strong bg-surface-soft px-3.5 py-2.5 text-sm leading-relaxed text-ink transition-colors placeholder:text-muted/60 focus:border-accent focus:outline-none"
                   />
-                  {errors.details && <p className="mt-1 font-mono text-[11px] text-star">{errors.details}</p>}
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    {errors.details ? (
+                      <p id="contact-details-error" role="alert" className="font-mono text-[11px] text-star">
+                        {errors.details}
+                      </p>
+                    ) : (
+                      <p id="contact-details-hint" className="font-mono text-[10px] text-muted">
+                        Minimum 10 characters
+                      </p>
+                    )}
+                    <span className="font-mono text-[10px] text-muted tabular-nums">
+                      {details.length}/5000
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -446,7 +485,7 @@ export function ContactPage() {
           </motion.div>
 
           {/* Right Column (2 cols): Contact Details + Quick Links */}
-          <div className="space-y-5 lg:col-span-2">
+          <div className="min-w-0 space-y-5 lg:col-span-2">
             {/* Card 1: Contact Details + Live IST Signal */}
             <motion.div
               initial={{ opacity: 0, y: 22 }}
@@ -478,7 +517,7 @@ export function ContactPage() {
                         type="button"
                         onClick={copyEmail}
                         aria-label="Copy email address"
-                        className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-soft px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-muted transition-colors hover:border-accent-border hover:text-accent"
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-line-strong bg-surface-soft px-3 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-muted transition-colors hover:border-accent-border hover:text-accent"
                       >
                         <AnimatePresence mode="wait">
                           {copied ? (
@@ -530,6 +569,31 @@ export function ContactPage() {
                     <p className="mt-0.5 text-sm text-muted">{SITE.replyTime}</p>
                   </div>
                 </div>
+
+                <div className="grid grid-cols-2 gap-2 border-t border-line pt-4">
+                  <a
+                    href={SITE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface-soft px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-accent-border hover:text-accent"
+                  >
+                    <Github className="h-3.5 w-3.5" />
+                    <span>GitHub</span>
+                    <ArrowUpRight className="h-3 w-3 opacity-70" />
+                  </a>
+                  <a
+                    href={SITE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-surface-soft px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-ink transition-colors hover:border-star-border hover:text-star"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" />
+                    <span>LinkedIn</span>
+                    <ArrowUpRight className="h-3 w-3 opacity-70" />
+                  </a>
+                </div>
               </div>
             </motion.div>
 
@@ -557,6 +621,7 @@ export function ContactPage() {
                     <button
                       key={item.cat}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => {
                         setCategory(item.cat);
                         detailsRef.current?.focus();

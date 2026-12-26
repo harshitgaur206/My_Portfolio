@@ -1,45 +1,48 @@
-# Harshit Gaur — Constellation Portfolio
+# Harshit Gaur — Portfolio
 
-Personal portfolio website built with **React, Vite, TypeScript, Tailwind CSS v4, and Framer Motion**, following the Constellation design system (`#05070D` bg, `#0B1020` surface, `#22D3EE` cyan interactive accent, `#F5B841` amber highlight accent).
+Personal developer portfolio built with **React 19, Vite, TypeScript, Tailwind CSS v4, and Framer Motion**, supporting dual **Light (default)** and **Dark** themes:
 
-## Pages
+- **Light Mode:** Warm Cream (`#FAF4ED`), Espresso Ink (`#2A1A12`), Burnt Orange (`#B24509`), Warm Brown (`#6F5340`).
+- **Dark Mode:** Deep Forest Teal (`#07191A`), Mist White (`#E4EFEC`), Terracotta (`#E8864A`), Aqua Teal (`#3FB8C0`).
 
-- `/` — Hero with interactive dot matrix, particle portrait, multilingual glitch name, live IST clock, reversing tool marquee, interactive **About Me** Bento, 4 featured projects, verified counters, build workflow, and living **Now** panel.
-- `/about` — Crisp intro over cursor-interactive multilingual glyph matrix, 3D astrolabe with center-lock portrait reveal, scroll-driven **Experience** chapters, scroll-animated **Education** ledger, diagonal **Campus & Community** cards with moving QR hover textures, and **Beyond Code** featuring a photo-ready mentoring gallery.
-- `/life` — Dedicated placeholder page for non-work life & stories.
-- `/projects` — Filterable index (`All`, `AI/ML`, `Hardware`, `Web`) plus an interactive **Grid / Sky** constellation map toggle.
-- `/projects/:slug` — Structured case study template with reading progress bar, sticky desktop TOC, click-to-zoom SVG visual, pipeline flow diagram, honest metrics, and challenges/fixes.
-- `/skills` — Grouped skill inventory with proficiency tags and direct project/experience proof links (no percentage bars).
-- `/resume` — Embedded PDF viewer (`public/Harshit-Resume.pdf`) with mobile-friendly fallback summary & download buttons.
-- `/contact` — Click-to-copy email, links, validated contact form with honeypot (`VITE_FORMSPREE_URL` optional, defaults cleanly to prefilled `mailto:`).
-- `*` (404) — Drifting amber star "You drifted off the map" page.
+## Pages & Routes
 
-Press `` ` `` (backtick) anywhere outside an input field — or click `Shell (\`)` in the footer — to open the hidden constellation shell.
+- `/` — Interactive dot-matrix hero, particle portrait, multilingual glitch name, live IST clock, reversing tool marquee, About pillars & stats, 4 featured projects, interactive approach stepper, **Now / Currently Exploring** panel, and closing exploration portals.
+- `/about` — Intro over multilingual glyph matrix, interactive 3D astrolabe portrait reveal, scroll-driven **Experience** chapters (with mobile parity), **Education** ledger, **Campus & Community** spotlight cards, and **Beyond Code** mentoring gallery (WebP-optimized).
+- `/projects` — Category-filterable archive (`All`, `AI/ML`, `Hardware`, `Web`) with project counts, direct code/live links, and **Grid / Sky** constellation map toggle.
+- `/projects/:slug` — Detailed case study view with sticky desktop TOC, click-to-zoom SVG architecture visual, pipeline diagram, honest metrics, and challenges/fixes.
+- `/resume` — Interactive digital resume with role lens switcher, proficiency-labeled skills, collapsible embedded PDF preview with mobile fallback, expandable experience/education timelines, leadership cards, and downloadable PDF (`public/Harshit-Resume.pdf`).
+- `/contact` — Click-to-copy email, phone, GitHub/LinkedIn links, live IST signal, interactive Chrome Dino mini-game, and validated contact form backed by `/api/contact` (Neon Postgres + Resend) with optional Formspree fallback and prefilled `mailto:` fallback.
+- `/life` — Interactive universe landing stage, 3D dotted Earth wishlist globe, Ladakh bike mini-game, deep questions, writings, poetry folio, and Spotify music preview.
+- `/music` — Full curated Spotify turntable shelf.
+- `*` (404) — Custom off-the-map recovery page (`noindex, nofollow`).
 
-## Quick Local Commands
+Press `` ` `` (backtick) anywhere outside form controls — or click `Shell (\`)` in the footer — to open the quick command shell.
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
+npm run typecheck
 npm run build
 npm run preview
 ```
 
-> On Windows PowerShell where `npm.ps1` is blocked by execution policy, use `npm.cmd`.
+> On Windows PowerShell where `npm.ps1` is restricted, use `npm.cmd`.
 
-## Easy Content Updates
+## Content Updates
 
-All editable content lives in `src/content/`:
-
-- **Monthly status & Now panel:** `src/content/now.ts`
-- **Profile, email, links & headshot:** `src/content/site.ts` (drop your square photo at `public/images/harshit.jpg` and set `photoPath: '/images/harshit.jpg'`)
+- **Profile, links & experience:** `src/content/site.ts`
+- **Monthly Now / Currently Exploring panel:** `src/content/now.ts`
 - **Projects & case studies:** `src/content/projects.ts`
-- **Mentoring gallery slides:** `src/content/mentoring.ts` (drop photos into `public/images/mentoring/`)
-- **Skills & proof links:** `src/content/skills.ts`
-- **Resume PDF:** replace `public/Harshit-Resume.pdf`
+- **Skills inventory:** `src/content/skills.ts`
+- **Mentoring gallery photos:** `src/content/mentoring.ts` (`public/images/mentoring/*.webp`)
+- **Spotify rotation:** `src/content/music.ts`
+- **Resume PDF:** `public/Harshit-Resume.pdf`
 
 ## Deployment
 
-- **Vercel:** import repo — `vercel.json` handles SPA routing rewrites automatically.
-- **Netlify:** publish `dist/` — `public/_redirects` handles SPA routing rewrites automatically.
-- Optional env var: set `VITE_FORMSPREE_URL` to enable direct inbox delivery on `/contact`.
+- **Vercel:** Configured via `vercel.json` (SPA rewrites excluding `/api/`, security headers, and immutable asset caching).
+- **Netlify:** Configured via `public/_redirects` and `public/_headers`.
+- **Environment variables:** See `.env.example` (`DATABASE_URL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CONTACT_TO_EMAIL`, optional `VITE_FORMSPREE_URL`). Never prefix server secrets with `VITE_`.

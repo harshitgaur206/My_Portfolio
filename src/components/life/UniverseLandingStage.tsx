@@ -1574,7 +1574,7 @@ export function UniverseLandingStage() {
                 transition={{ duration: 0.4 }}
                 className="mb-5 inline-flex flex-wrap items-center gap-2 rounded-full border border-accent-border/80 bg-surface/75 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.11em] text-accent backdrop-blur-md"
               >
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-star" />
+                <span className="h-1.5 w-1.5 rounded-full bg-star motion-safe:animate-pulse" />
                 <span>{isLightTheme && mode === 'trails' ? 'Live Solar System' : 'Live Cosmic Sky'}</span>
                 {!(isLightTheme && mode === 'trails') && sparkCount > 0 && (
                   <span className="rounded-full bg-star-soft px-2 py-0.5 text-star tabular-nums">
@@ -1599,10 +1599,15 @@ export function UniverseLandingStage() {
                   <br />
                   <FloatingMagicWord word="universe." />
                 </h1>
-                <p className="mt-5 max-w-md text-base leading-[1.72] text-muted sm:text-[17px]">
-                  {isLightTheme && mode === 'trails'
-                    ? 'Move your cursor to ripple the dots, and hover a planet to meet it.'
-                    : 'Move your cursor to steer the whole universe frame, then scroll down to watch the stars scatter across the landing sky.'}
+                <p className="mt-4 max-w-md text-[15px] leading-[1.68] text-muted sm:mt-5 sm:text-[17px] sm:leading-[1.72]">
+                  <span className="sm:hidden">
+                    Tap or drag to ripple the sky, then scroll down to explore.
+                  </span>
+                  <span className="hidden sm:inline">
+                    {isLightTheme && mode === 'trails'
+                      ? 'Move your cursor to ripple the dots, and hover a planet to meet it.'
+                      : 'Move your cursor to steer the whole universe frame, then scroll down to watch the stars scatter across the landing sky.'}
+                  </span>
                 </p>
               </motion.div>
 

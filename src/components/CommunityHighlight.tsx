@@ -221,6 +221,17 @@ function SpotlightCard({
         >
           {children}
 
+          <div className="mt-3 flex justify-end">
+            <button
+              type="button"
+              onClick={onToggleExpand}
+              aria-expanded={expanded}
+              className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted transition-colors hover:text-accent"
+            >
+              {expanded ? 'Hide note −' : 'Read note +'}
+            </button>
+          </div>
+
           <AnimatePresence initial={false}>
             {expanded && (
               <motion.div
@@ -375,6 +386,7 @@ export function CommunityHighlight() {
             onHoverChange={setHoveredId}
             expanded={expandedId === 'hosting'}
             onToggleExpand={() => toggle('hosting')}
+            accentBorder
             extra={
               <p>
                 <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-star">Strength · </span>
@@ -384,13 +396,13 @@ export function CommunityHighlight() {
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-star">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-star-border/70 bg-star-soft px-2.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.09em] text-star">
                   <Mic className="h-3 w-3 text-accent" />
                   <span>Event Hosting</span>
                 </span>
                 <span className="font-mono text-[11px] text-muted tabular-nums">03</span>
               </div>
-              <h3 className="mt-2.5 font-display text-xl font-semibold text-ink sm:text-2xl">
+              <h3 className="mt-3 font-display text-xl font-semibold text-ink sm:text-2xl">
                 Aligarh Muslim University
               </h3>
               <p className="mt-2 text-sm leading-[1.65] text-muted">
@@ -398,9 +410,10 @@ export function CommunityHighlight() {
                 communication, and calm live Q&amp;A presence.
               </p>
             </div>
-            <p className="mt-4 border-t border-line pt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-              Stage Presence &amp; Speaking
-            </p>
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+              <span>Stage Presence &amp; Speaking</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-accent/80 motion-safe:animate-pulse" aria-hidden="true" />
+            </div>
           </SpotlightCard>
         </Reveal>
 

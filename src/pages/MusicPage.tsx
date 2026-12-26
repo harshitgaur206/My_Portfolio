@@ -60,7 +60,18 @@ export function MusicPage() {
   const [isDarkTheme, setIsDarkTheme] = useState<boolean>(() =>
     typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') !== 'light' : true
   );
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
   const turntable = useSpotifyTurntable(SPOTIFY_TRACKS);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     const sync = () => {
@@ -76,7 +87,7 @@ export function MusicPage() {
     <div className="relative min-h-[100svh] overflow-hidden bg-bg pt-24 pb-20 sm:pt-24 sm:pb-24">
       {/* Crisp Floating Musical Symbols Particle Field */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {FLOATING_MUSIC_SYMBOLS.map((sym, i) => (
+        {FLOATING_MUSIC_SYMBOLS.slice(0, isMobileViewport ? 18 : 44).map((sym, i) => (
           <motion.span
             key={i}
             initial={{ y: 0, x: 0, opacity: 0, rotate: -10 }}
@@ -124,6 +135,10 @@ export function MusicPage() {
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
               The tracks that keep late-night builds, rooftop stargazing, and long quiet hours in rhythm. Tap the
               listener beside you for a note burst, and press play on anything below.
+            </p>
+            <p className="mt-2.5 max-w-xl text-xs leading-relaxed text-muted/85">
+              One song plays at a time and stays synced to the Now Playing disc. Tip: Spotify plays full tracks here
+              when you&apos;re signed in to Spotify in this browser (otherwise Spotify limits embeds to 30s previews).
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.09em]">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-accent">

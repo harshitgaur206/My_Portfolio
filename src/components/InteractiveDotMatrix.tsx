@@ -35,8 +35,8 @@ export function InteractiveDotMatrix() {
     paletteRef.current = isLight
       ? {
           baseRgb: '42, 26, 18',
-          accentRgb: '194, 80, 15',
-          starRgb: '138, 106, 85',
+          accentRgb: '178, 69, 9',
+          starRgb: '111, 83, 64',
           baseAlpha: 0.13,
         }
       : {
@@ -51,7 +51,11 @@ export function InteractiveDotMatrix() {
   }, [theme]);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const lowPower =
+      typeof navigator !== 'undefined' &&
+      ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+        ('deviceMemory' in navigator && Number((navigator as { deviceMemory?: number }).deviceMemory) <= 2));
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || lowPower) {
       setReduced(true);
       return;
     }
@@ -67,6 +71,7 @@ export function InteractiveDotMatrix() {
     let dpr = 1;
     let isMobile = window.innerWidth < 768;
     let rafId = 0;
+    let lastFrameTime = 0;
     let visible = true;
 
     const targetPointer = { x: -9999, y: -9999, active: false };
@@ -151,6 +156,12 @@ export function InteractiveDotMatrix() {
 
     const tick = (now: number) => {
       if (!visible || document.hidden) return;
+      const minInterval = isMobile ? 1000 / 30 : 1000 / 60;
+      if (now - lastFrameTime < minInterval) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      lastFrameTime = now;
       const pal = paletteRef.current;
       ctx.clearRect(0, 0, width, height);
 
@@ -176,7 +187,7 @@ export function InteractiveDotMatrix() {
         ripples.shift();
       }
 
-      const spacing = isMobile ? 30 : 34;
+      const spacing = isMobile ? 38 : 34;
       const cols = Math.ceil(width / spacing) + 1;
       const rows = Math.ceil(height / spacing) + 1;
       const offsetX = ((width - (cols - 1) * spacing) / 2);

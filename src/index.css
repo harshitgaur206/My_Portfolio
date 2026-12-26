@@ -85,26 +85,26 @@
   --border: #E8DCCD;
   --border-strong: rgba(42, 26, 18, 0.24);
   --text: #2A1A12;
-  --muted: #7A6355;
+  --muted: #6E5749;
 
   /* Burnt orange main accent + warm brown secondary accent + warm gold badge highlight */
-  --accent: #C2500F;
-  --accent-hover: #A5430B;
+  --accent: #B24509;
+  --accent-hover: #963907;
   --accent-contrast: #FFFFFF;
-  --accent-soft: rgba(194, 80, 15, 0.10);
-  --accent-border: rgba(194, 80, 15, 0.38);
+  --accent-soft: rgba(178, 69, 9, 0.10);
+  --accent-border: rgba(178, 69, 9, 0.38);
 
-  --star: #8A6A55;
-  --star-soft: rgba(138, 106, 85, 0.12);
-  --star-border: rgba(138, 106, 85, 0.34);
+  --star: #6F5340;
+  --star-soft: rgba(111, 83, 64, 0.12);
+  --star-border: rgba(111, 83, 64, 0.34);
 
   --highlight: #F2B66D;
 
   --particle-rgb: 42, 26, 18;
-  --particle-accent-rgb: 138, 106, 85;
-  --line-rgb: 138, 106, 85;
-  --radial-a: rgba(194, 80, 15, 0.07);
-  --radial-b: rgba(138, 106, 85, 0.07);
+  --particle-accent-rgb: 111, 83, 64;
+  --line-rgb: 111, 83, 64;
+  --radial-a: rgba(178, 69, 9, 0.07);
+  --radial-b: rgba(111, 83, 64, 0.07);
 
   --diagram-bg: #F5ECE1;
   --diagram-panel: #FFFCF8;
@@ -144,6 +144,10 @@ h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
 }
 
+h1, h2 {
+  text-wrap: balance;
+}
+
 .font-mono-label {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -168,14 +172,21 @@ h1, h2, h3, h4, .font-display {
   display: none;
 }
 
-/* Container strictly capped at 1100px */
+/* Container strictly capped at 1100px for optimal reading rhythm across 1440px-1920px+ */
 .container-star {
   width: 100%;
   max-width: 1100px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.25rem;
-  padding-right: 1.25rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 400px) {
+  .container-star {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
 }
 
 @media (min-width: 768px) {
@@ -185,10 +196,10 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
-/* Section rhythm: 120px desktop, 72px mobile */
+/* Section rhythm: 120px desktop, 48px mobile for tighter phone pacing */
 .section-space {
-  padding-top: 72px;
-  padding-bottom: 72px;
+  padding-top: 48px;
+  padding-bottom: 48px;
 }
 
 @media (min-width: 768px) {
@@ -218,6 +229,19 @@ h1, h2, h3, h4, .font-display {
 .hero-nebula {
   background-image:
     radial-gradient(ellipse at 72% 45%, var(--radial-a), transparent 60%);
+}
+
+/* Smoothly clears drifting constellation lines & stars from the portrait zone
+   without touching the underlying hero gradient (zero visible halo disc). */
+.hero-portrait-clear-mask {
+  mask-image: radial-gradient(ellipse 66% 34% at 50% 76%, transparent 48%, rgba(0, 0, 0, 0.25) 74%, #000 100%);
+  -webkit-mask-image: radial-gradient(ellipse 66% 34% at 50% 76%, transparent 48%, rgba(0, 0, 0, 0.25) 74%, #000 100%);
+}
+@media (min-width: 768px) {
+  .hero-portrait-clear-mask {
+    mask-image: radial-gradient(ellipse 30% 48% at 74% 52%, transparent 50%, rgba(0, 0, 0, 0.3) 76%, #000 100%);
+    -webkit-mask-image: radial-gradient(ellipse 30% 48% at 74% 52%, transparent 50%, rgba(0, 0, 0, 0.3) 76%, #000 100%);
+  }
 }
 
 [data-theme="dark"] .portrait-wrap {
@@ -259,10 +283,28 @@ h1, h2, h3, h4, .font-display {
   box-shadow: var(--shadow-card), 0 0 0 1px var(--accent-soft);
 }
 
+/* Architectural masked drafting grid for #principles ("How I like to work") */
+.approach-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(var(--particle-rgb), 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--particle-rgb), 0.065) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 45% 50%, rgba(0, 0, 0, 0.9) 24%, rgba(0, 0, 0, 0) 82%);
+  -webkit-mask-image: radial-gradient(ellipse at 45% 50%, rgba(0, 0, 0, 0.9) 24%, rgba(0, 0, 0, 0) 82%);
+}
+
 /* Subtle dot-grid texture for blueprint frames */
 .blueprint-grid {
   background-image: radial-gradient(rgba(var(--particle-rgb), 0.12) 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+/* DinoRunnerGame left-edge fade only on tablet/desktop where it sits behind text */
+@media (min-width: 768px) {
+  .dino-fade-mask {
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 34%, rgba(0, 0, 0, 0.55) 54%, rgba(0, 0, 0, 0) 76%);
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 34%, rgba(0, 0, 0, 0.55) 54%, rgba(0, 0, 0, 0) 76%);
+  }
 }
 
 /* Scrollbar styling */
@@ -453,8 +495,217 @@ h1, h2, h3, h4, .font-display {
   will-change: transform;
 }
 
+/* ── Living Specimen Project Cover Animations (GPU transform/opacity only) ── */
+@keyframes cov-belt-slide {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(64px, 0, 0); }
+}
+@keyframes cov-bag-glide-a {
+  0%, 100% { transform: translate3d(-10px, 0, 0); }
+  50% { transform: translate3d(30px, -1px, 0); }
+}
+@keyframes cov-bag-glide-b {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(26px, -1px, 0); }
+}
+@keyframes cov-scan-x {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+  50% { opacity: 0.9; }
+  100% { transform: translate3d(760px, 0, 0); opacity: 0.2; }
+}
+@keyframes cov-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes cov-orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes cov-arm-sweep {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(9deg); }
+}
+@keyframes cov-rotor-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes cov-lane-flow {
+  from { stroke-dashoffset: 44; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes cov-xray-scan {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, 224px, 0); }
+}
+@keyframes cov-pendulum {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes cov-float-card {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.cov-belt-slide { animation: cov-belt-slide 1.8s linear infinite; }
+.cov-bag-a { animation: cov-bag-glide-a 5.6s ease-in-out infinite; }
+.cov-bag-b { animation: cov-bag-glide-b 5.6s ease-in-out -2.8s infinite; }
+.cov-scan-x { animation: cov-scan-x 4.2s ease-in-out infinite; }
+.cov-pulse { animation: cov-pulse 1.8s ease-in-out infinite; }
+.cov-laser-pulse { animation: cov-pulse 2.2s ease-in-out infinite; }
+.cov-orbit-spin { animation: cov-orbit-spin 14s linear infinite; transform-origin: 0 0; }
+.cov-arm-sweep { animation: cov-arm-sweep 4.8s ease-in-out infinite; }
+.cov-rotor-spin { animation: cov-rotor-spin 0.45s linear infinite; transform-origin: 0 0; }
+.cov-lane-flow { animation: cov-lane-flow 1.4s linear infinite; }
+.cov-lane-flow-slow { animation: cov-lane-flow 2s linear infinite; }
+.cov-xray-scan { animation: cov-xray-scan 3.4s ease-in-out infinite alternate; }
+.cov-pendulum { animation: cov-pendulum 3.6s ease-in-out infinite; }
+.cov-float-card { transform-box: fill-box; transform-origin: center; }
+.project-cover .cov-card-left,
+.project-cover .cov-card-right {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .project-cover .cov-card-left {
+  transform: translate(42px, 82px) rotate(-9deg);
+}
+.group:hover .project-cover .cov-card-right {
+  transform: translate(414px, 78px) rotate(9deg);
+}
+
+/* ── BeyondCode minimal kinetic art animations ── */
+@keyframes pcb-signal-pulse {
+  from { stroke-dashoffset: 34; }
+  to { stroke-dashoffset: -260; }
+}
+@keyframes stage-wave-ring {
+  0% { transform: scale(0.55); opacity: 0.78; }
+  100% { transform: scale(4.1); opacity: 0; }
+}
+@keyframes stage-beam-pan {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(8deg); }
+}
+.stage-beam-pan {
+  animation: stage-beam-pan 7.5s ease-in-out infinite;
+}
+.pcb-signal-pulse {
+  animation: pcb-signal-pulse 4.8s linear infinite;
+}
+.group:hover .pcb-signal-pulse {
+  animation-duration: 2.2s !important;
+}
+
+/* ── Stage acoustic ripples & live cadence bars for StageAcousticCard ── */
+@keyframes stage-ripple-expand {
+  0% { transform: scale(0.95); opacity: 0.55; }
+  75% { opacity: 0.14; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+@keyframes stage-eq-pulse {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+.stage-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stage-ripple-expand 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.stage-ripple-2 { animation-delay: 1.4s; }
+.stage-ripple-3 { animation-delay: 2.8s; }
+.stage-eq-bar {
+  transform-origin: bottom;
+  animation: stage-eq-pulse 1.3s ease-in-out infinite;
+}
+
+/* ── Animated ambient aura background for #principles ("How I like to work") ── */
+@keyframes aura-drift-a {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  50% { transform: translate3d(90px, 55px, 0) scale(1.16); }
+}
+@keyframes aura-drift-b {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1.06); }
+  50% { transform: translate3d(-85px, -45px, 0) scale(0.94); }
+}
+@keyframes aura-drift-c {
+  0%, 100% { transform: translate3d(0px, 0px, 0) scale(1); }
+  50% { transform: translate3d(-65px, -60px, 0) scale(1.14); }
+}
+@keyframes aura-silk-sweep {
+  0% { transform: translate3d(-30%, 0, 0) skewX(-12deg); opacity: 0; }
+  30% { opacity: 0.55; }
+  70% { opacity: 0.4; }
+  100% { transform: translate3d(340%, 0, 0) skewX(-12deg); opacity: 0; }
+}
+@keyframes aura-ember-rise {
+  0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  18% { opacity: 0.6; }
+  82% { opacity: 0.35; }
+  100% { transform: translate3d(18px, -540px, 0) scale(1.1); opacity: 0; }
+}
+
+@keyframes aura-bubble-rise {
+  0% { transform: translate3d(0, 60px, 0) scale(0.86); opacity: 0; }
+  12% { opacity: 0.92; }
+  45% { transform: translate3d(22px, -180px, 0) scale(1.04); opacity: 0.85; }
+  78% { transform: translate3d(-16px, -390px, 0) scale(0.98); opacity: 0.65; }
+  100% { transform: translate3d(14px, -540px, 0) scale(1.08); opacity: 0; }
+}
+
+.aura-orb-a { animation: aura-drift-a 13s ease-in-out infinite; will-change: transform; }
+.aura-orb-b { animation: aura-drift-b 16s ease-in-out infinite; will-change: transform; }
+.aura-orb-c { animation: aura-drift-c 19s ease-in-out infinite; will-change: transform; }
+.aura-silk-sweep { animation: aura-silk-sweep 11s ease-in-out infinite; will-change: transform, opacity; }
+.aura-ember { animation: aura-ember-rise 12s linear infinite; will-change: transform, opacity; }
+.aura-bubble { animation: aura-bubble-rise 16s ease-in-out infinite; will-change: transform, opacity; }
+.aura-bubble-layer { opacity: 0.92; }
+[data-theme="light"] .aura-bubble-layer { opacity: 0.56; }
+
+/* ── Miniature galaxy & solar system loader rotations ── */
+@keyframes loader-cw-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes loader-ccw-spin {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+.loader-galaxy-spin { animation: loader-cw-spin 14s linear infinite; will-change: transform; }
+.loader-solar-spin { animation: loader-ccw-spin 8.5s linear infinite; will-change: transform; }
+.loader-rocket-orbit { animation: loader-cw-spin 3.2s linear infinite; will-change: transform; }
+
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
+  .aura-orb-a,
+  .aura-orb-b,
+  .aura-orb-c,
+  .aura-silk-sweep,
+  .aura-ember,
+  .aura-bubble,
+  .loader-galaxy-spin,
+  .loader-solar-spin,
+  .loader-rocket-orbit,
+  .stage-ripple,
+  .stage-eq-bar,
+  .pcb-signal-pulse,
+  .stage-beam-pan,
+  .cov-belt-slide,
+  .cov-bag-a,
+  .cov-bag-b,
+  .cov-scan-x,
+  .cov-pulse,
+  .cov-laser-pulse,
+  .cov-orbit-spin,
+  .cov-arm-sweep,
+  .cov-rotor-spin,
+  .cov-lane-flow,
+  .cov-lane-flow-slow,
+  .cov-xray-scan,
+  .cov-pendulum {
+    animation: none !important;
+  }
+  .group:hover .project-cover .cov-card-left,
+  .group:hover .project-cover .cov-card-right {
+    transform: none;
+  }
   html {
     scroll-behavior: auto;
   }
@@ -473,8 +724,11 @@ h1, h2, h3, h4, .font-display {
   .animate-star-drift,
   .animate-portrait-float,
   .animate-card-scan,
-  .animate-qr-drift {
-    animation: none;
+  .animate-qr-drift,
+  .animate-vinyl-spin,
+  .animate-ping,
+  .animate-pulse {
+    animation: none !important;
   }
   .glitch-stage[data-glitching="true"] .glitch-core,
   .glitch-stage[data-glitching="true"] .glitch-slice,

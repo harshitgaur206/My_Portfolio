@@ -266,6 +266,20 @@ export function LifePage() {
   const [openPost, setOpenPost] = useState<BlogPost | null>(null);
   const [readProgress, setReadProgress] = useState(0);
   const modalRef = useRef<HTMLDivElement>(null);
+  const closeModalBtnRef = useRef<HTMLButtonElement>(null);
+  const lastPostTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Theme sync for Spotify embed cards
   const [isDarkTheme, setIsDarkTheme] = useState<boolean>(() =>
@@ -289,12 +303,23 @@ export function LifePage() {
   }, [blogFilter]);
 
   useEffect(() => {
+    if (!openPost) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusTimer = window.setTimeout(() => closeModalBtnRef.current?.focus(), 40);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenPost(null);
+      if (e.key === 'Escape') {
+        setOpenPost(null);
+        lastPostTriggerRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [openPost]);
 
   useEffect(() => {
     setReadProgress(0);
@@ -373,7 +398,7 @@ export function LifePage() {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45 }}
           style={{ boxShadow: 'var(--shadow-card)' }}
           className="relative mb-14 overflow-hidden rounded-[24px] border border-line-strong bg-surface"
@@ -563,10 +588,17 @@ export function LifePage() {
                 exit={{ opacity: 0, scale: 0.94 }}
                 transition={{ duration: 0.35, delay: idx * 0.05 }}
                 whileHover={{ y: -5 }}
-                onClick={() => setOpenPost(post)}
                 style={{ boxShadow: 'var(--shadow-card)' }}
-                className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] border border-line bg-surface p-6 transition-colors hover:border-accent/55"
+                className="group relative overflow-hidden rounded-[24px] border border-line bg-surface transition-colors hover:border-accent/55"
               >
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    lastPostTriggerRef.current = e.currentTarget;
+                    setOpenPost(post);
+                  }}
+                  className="flex h-full w-full flex-col justify-between p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent"
+                >
                 <span
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-accent to-star transition-transform duration-300 group-hover:scale-x-100"
@@ -589,7 +621,7 @@ export function LifePage() {
                   <p className="mt-2.5 text-xs leading-relaxed text-muted sm:text-[13px]">{post.excerpt}</p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
+                <div className="mt-5 flex w-full items-center justify-between border-t border-line pt-4">
                   <div className="flex flex-wrap gap-1.5">
                     {post.tags.slice(0, 2).map((t) => (
                       <span key={t} className="font-mono text-[9.5px] uppercase tracking-[0.06em] text-muted">
@@ -602,6 +634,7 @@ export function LifePage() {
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
+                </button>
               </motion.article>
             ))}
           </AnimatePresence>
@@ -615,7 +648,7 @@ export function LifePage() {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45 }}
           style={{ boxShadow: 'var(--shadow-card)' }}
           className="relative overflow-hidden rounded-[24px] border border-line-strong bg-surface/92"
@@ -826,7 +859,7 @@ export function LifePage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          {FLOATING_MUSIC_SYMBOLS.map((sym, i) => (
+          {FLOATING_MUSIC_SYMBOLS.slice(0, isMobileViewport ? 18 : 44).map((sym, i) => (
             <motion.span
               key={i}
               initial={{ y: 0, x: 0, opacity: 0, rotate: -10 }}
@@ -862,7 +895,10 @@ export function LifePage() {
                 Who am I without my music taste
               </h2>
               <p className="mt-1.5 max-w-xl text-sm text-muted">
-                Songs on heavy rotation — put the headphones on, pick a mood, and hit play.
+                Songs on heavy rotation — put the headphones on, pick a mood, and hit play. Only one song plays at a time.
+              </p>
+              <p className="mt-1 max-w-xl text-[11.5px] text-muted/85">
+                Sign in to Spotify in your browser for full tracks inside embeds (otherwise Spotify caps previews at 30s).
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-accent">
@@ -876,7 +912,7 @@ export function LifePage() {
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="mx-auto w-full max-w-[330px] lg:col-span-5 lg:max-w-[350px]"
             >
@@ -924,7 +960,7 @@ export function LifePage() {
           <motion.blockquote
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto mt-12 max-w-2xl border-t border-line pt-9 text-center sm:mt-16 sm:pt-12"
           >
@@ -965,10 +1001,16 @@ export function LifePage() {
       <AnimatePresence>
         {openPost && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="blog-modal-title"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setOpenPost(null)}
+            onClick={() => {
+              setOpenPost(null);
+              lastPostTriggerRef.current?.focus();
+            }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           >
             <motion.div
@@ -993,10 +1035,14 @@ export function LifePage() {
                 className="relative flex-1 overflow-y-auto p-6 sm:p-8"
               >
                 <button
+                  ref={closeModalBtnRef}
                   type="button"
-                  onClick={() => setOpenPost(null)}
+                  onClick={() => {
+                    setOpenPost(null);
+                    lastPostTriggerRef.current?.focus();
+                  }}
                   aria-label="Close article"
-                  className="sticky top-0 float-right -mt-1 -mr-1 ml-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface-soft text-muted transition hover:border-accent hover:text-ink"
+                  className="sticky top-0 float-right -mt-1 -mr-1 ml-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface-soft text-muted transition hover:border-accent hover:text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1009,7 +1055,7 @@ export function LifePage() {
                   <span className="text-muted">· {openPost.date}</span>
                 </div>
 
-                <h3 className="mt-4 pr-10 font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">
+                <h3 id="blog-modal-title" className="mt-4 pr-10 font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">
                   {openPost.title}
                 </h3>
 
