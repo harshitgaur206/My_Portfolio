@@ -20,7 +20,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  FileText,
   GraduationCap,
   Mail,
   MapPin,
@@ -334,8 +333,6 @@ export function ResumePage() {
   const [expandedExp, setExpandedExp] = useState<Record<string, boolean>>({});
   const [activeEduId, setActiveEduId] = useState<string>('');
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
-  const [pdfLoaded, setPdfLoaded] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
@@ -1160,136 +1157,6 @@ export function ResumePage() {
                     );
                   })}
                 </div>
-              </SpotlightCard>
-
-              {/* EMBEDDED PDF PREVIEW (collapsible, independent of Download / Open PDF links) */}
-              <SpotlightCard id="resume-pdf" className="p-5 sm:p-7" delay={0.04} tilt={false}>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent">
-                      <FileText className="h-4.5 w-4.5" />
-                    </span>
-                    <div>
-                      <h2 className="font-display text-lg font-bold leading-tight text-ink sm:text-xl">
-                        PDF Resume Preview
-                      </h2>
-                      <p className="text-xs text-muted">
-                        Optional embedded preview · download always works independently
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      aria-expanded={pdfPreviewOpen}
-                      aria-controls="resume-pdf-frame"
-                      onClick={() => {
-                        setPdfPreviewOpen((prev) => {
-                          if (!prev) setPdfLoaded(false);
-                          return !prev;
-                        });
-                      }}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-4 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.07em] text-accent transition-colors hover:bg-accent hover:text-accent-ink"
-                    >
-                      <span>{pdfPreviewOpen ? 'Hide preview' : 'Preview PDF'}</span>
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                          pdfPreviewOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                  </div>
-                </div>
-
-                <AnimatePresence initial={false}>
-                  {pdfPreviewOpen && (
-                    <motion.div
-                      id="resume-pdf-frame"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <div className="relative mt-5 overflow-hidden rounded-2xl border border-line bg-surface-soft">
-                        {!pdfLoaded && (
-                          <div
-                            role="status"
-                            aria-live="polite"
-                            className="flex h-36 items-center justify-center gap-2.5 text-xs text-muted sm:absolute sm:inset-0 sm:h-auto"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="h-4 w-4 rounded-full border-2 border-line-strong border-t-accent motion-safe:animate-spin"
-                            />
-                            <span className="font-mono text-[10.5px] uppercase tracking-[0.08em]">
-                              Loading PDF preview…
-                            </span>
-                          </div>
-                        )}
-                        <object
-                          data={`${SITE.resumePath}#view=FitH`}
-                          type="application/pdf"
-                          aria-label="Embedded resume PDF preview for Harshit Gaur"
-                          onLoad={() => setPdfLoaded(true)}
-                          className="relative z-10 hidden h-[72svh] w-full bg-bg sm:block"
-                        >
-                          <div className="flex flex-col items-center justify-center gap-3 p-8 text-center">
-                            <p className="text-sm text-muted">
-                              Your browser couldn&apos;t render the embedded PDF preview.
-                            </p>
-                            <div className="flex flex-wrap justify-center gap-2.5">
-                              <a
-                                href={SITE.resumePath}
-                                download={SITE.resumeFileName}
-                                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-ink"
-                              >
-                                <Download className="h-4 w-4" />
-                                <span>Download PDF</span>
-                              </a>
-                              <a
-                                href={SITE.resumePath}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-2 text-sm font-medium text-ink"
-                              >
-                                <ExternalLink className="h-4 w-4" />
-                                <span>Open in new tab</span>
-                              </a>
-                            </div>
-                          </div>
-                        </object>
-
-                        {/* Compact mobile-friendly fallback (many mobile browsers do not embed PDFs inline) */}
-                        <div className="relative z-10 flex flex-col items-center gap-3 p-6 text-center sm:hidden">
-                          <p className="text-sm leading-relaxed text-muted">
-                            Mobile browsers handle standalone PDFs much more smoothly than inline embeds.
-                          </p>
-                          <div className="flex w-full flex-col gap-2.5">
-                            <a
-                              href={SITE.resumePath}
-                              download={SITE.resumeFileName}
-                              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink"
-                            >
-                              <Download className="h-4 w-4" />
-                              <span>Download PDF</span>
-                            </a>
-                            <a
-                              href={SITE.resumePath}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-ink"
-                            >
-                              <ExternalLink className="h-4 w-4" />
-                              <span>Open PDF</span>
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
               </SpotlightCard>
 
               {/* RECRUITER CLOSING CTA */}

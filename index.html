@@ -14,22 +14,11 @@
     <script>
       try {
         var saved = localStorage.getItem('hg-theme');
-        var activeTheme = (saved === 'light' || saved === 'dark') ? saved : 'light';
         if (saved === 'light' || saved === 'dark') {
           document.documentElement.setAttribute('data-theme', saved);
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', saved === 'light' ? '#FAF4ED' : '#07191A');
         }
-        var imgs = activeTheme === 'dark'
-          ? ['/images/loader-galaxy.jpg', '/images/loader-solar.jpg']
-          : ['/images/loader-galaxy-light.jpg', '/images/loader-solar-light.jpg'];
-        imgs.forEach(function (src) {
-          var l = document.createElement('link');
-          l.rel = 'preload';
-          l.as = 'image';
-          l.href = src;
-          document.head.appendChild(l);
-        });
       } catch (e) {}
     </script>
 

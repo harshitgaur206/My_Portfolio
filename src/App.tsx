@@ -5,7 +5,6 @@ import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ClickReticle } from './components/ClickReticle';
-import { SiteLoadingScreen } from './components/SiteLoadingScreen';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { BackToTopButton } from './components/BackToTopButton';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -189,7 +188,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
-        <SiteLoadingScreen />
         <Shell />
       </BrowserRouter>
       <Analytics />
